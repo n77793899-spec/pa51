@@ -36,7 +36,7 @@ pa51/
 config/rules.json    用户规则示例
 data/replay/         合成回放数据（由 synth 生成）
 data/runs/           B0 运行结果（*.events.jsonl + *.summary.json）
-docs/                 schema 与回放格式说明
+docs/                 schema 与回放格式说明、对照实验报告（docs/experiment-report.md）
 scripts/              生成脚本
 tests/                单元测试（标准库 unittest）
 ```
@@ -316,7 +316,7 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 
 ## v0.5 误提醒优化：批量 prompt 重写 + 6 条示例 + 背景信号守卫
 
-**诊断**（真实 v0.4 回放 21 条误提醒 = 非关键事件被判 notify）：im 群聊/通知 12 条、摄像头摘要 3 条、麦克风记录请求 2 条、屏幕摘要 1 条、普通系统遥测 1 条。两类原因：
+**诊断**（真实 v0.4 回放 21 条误提醒 = 非关键事件被判 notify）：im 群聊/通知 13 条、摄像头摘要 3 条、麦克风 3 条、屏幕摘要 1 条、普通系统遥测 1 条。两类原因：
 
 1. 旧批量 prompt 只有一句「notify=立刻提醒(紧急/风险/找用户)」——「找用户」让 3B 把任何跟用户沾边的闲聊、摘要、遥测都判成 notify；
 2. 屏幕 / 摄像头 / 普通遥测这类**环境背景信号**在架构上进入批量前已经过急事判定（既没过阈值 `priority_hint < 0.9`，也不含紧急词），本就不该被模型再判 notify。
@@ -376,7 +376,13 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 - [ ] v0.5（其余）：更多语料改写泛化 + Demo 视频脚本
 - [x] W1：真机 live 适配器（screen / system / camera / mic）+ `demo-live` 22 秒四源 demo（screen 9 / system 10 / camera 11 条；阈值直判真实触发 2 次；29 个单测）
 - [ ] 录 Demo 视频（需真人说话 / 切窗口 / 展示阈值报警 + Chat 改规则）
-- [ ] Phase 3：对照实验报告、Demo 视频、双平台开源
+- [x] Phase 3（部分）：对照实验报告 [`docs/experiment-report.md`](docs/experiment-report.md)
+- [ ] Phase 3（其余）：Demo 视频、双平台开源
+
+## 文档
+
+- 对照实验报告（评测基准 / 消融 / Chat / live / 误提醒优化）：[`docs/experiment-report.md`](docs/experiment-report.md)
+- 事件 schema 与回放格式：[`docs/schema-and-replay.md`](docs/schema-and-replay.md)
 
 ## 开源地址与许可
 
