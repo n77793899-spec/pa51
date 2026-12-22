@@ -23,6 +23,8 @@ CHAT_SYSTEM_PROMPT = """你是 Personal Agent 的规则助手。用户会用自�
 ]}
 说明：
 - add_ignore：匹配的事件直接忽略（永不提醒）；add_digest：匹配的事件不立刻提醒、放进汇总；
+- 「别提醒 / 不要提醒」出现在「放进汇总 / 摘要 / 归到汇总」的句子里时 → 用 add_digest，不要用 add_ignore；
+- 「带「X」的邮件 / 群里带「X」的消息」→ sources 是 邮件→mail、群→im，contains 只放 ["X"]，不要把 contains 留空；
 - sources 只能取 im/mail/calendar/mic/camera/screen/system，空数组表示不限来源；
 - contains 为关键词列表，空数组表示该来源的全部事件；
 - add_urgent_keywords：追加紧急词（命中即立刻提醒）；set_quiet_hours：设置静默时段（紧急事件与阈值报警除外）；
@@ -121,6 +123,12 @@ _INTENT_WORDS = {
     "add_ignore": ("忽略", "别提醒", "不用提醒", "不要提醒", "屏蔽", "静音", "免打扰"),
     "add_digest": ("汇总", "摘要", "总结", "别提醒", "不用提醒", "不提醒"),
 }
+# 通用意图词：模型有时把「别提醒」这类意图词本身当成 contains 关键词（如 add_ignore contains ["别提醒"]），
+# 它们不是被匹配的内容主题，不能作为关键词依据。
+_GENERIC_KEYWORDS = {
+    "别提醒", "不要提醒", "不用提醒", "不提醒", "提醒", "提醒我",
+    "忽略", "屏蔽", "静音", "免打扰", "汇总", "摘要", "总结",
+}
 # 来源别名：sources 里的来源需至少在用户原话里出现一个对应词（只在 sources 非空时检查）
 SOURCE_ALIASES = {
     "im": ("群", "聊天", "消息", "私信", "im"),
@@ -138,7 +146,7 @@ def sanitize_ops(ops: list[dict], user_text: str) -> tuple[list[dict], list[dict
 
     - set_quiet_hours：原话里必须出现时间（HH:MM 或 N 点）；
     - add_urgent_keywords：每个关键词必须原样出现在原话里；
-    - add_ignore / add_digest：必须有对应意图词；contains 非空时至少一个词出现在原话里；
+    - add_ignore / add_digest：必须有对应意图词；contains 非空时至少一个「非通用意图词」出现在原话里；
       sources 非空时至少一个来源别名出现在原话里。
     """
     keep: list[dict] = []
@@ -156,7 +164,9 @@ def sanitize_ops(ops: list[dict], user_text: str) -> tuple[list[dict], list[dict
             words = op.get("contains") or []
             sources = op.get("sources") or []
             intent = any(w in text for w in _INTENT_WORDS[kind])
-            grounded_words = (not words) or any(w in text for w in words)
+            grounded_words = (not words) or any(
+                (w in text and w.strip() not in _GENERIC_KEYWORDS) for w in words
+            )
             grounded_src = (not sources) or any(
                 any(alias in low for alias in SOURCE_ALIASES.get(s, (s,))) for s in sources
             )

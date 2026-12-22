@@ -28,6 +28,10 @@ DEFAULT_DETERMINISTIC_HINT = 0.9
 # 环境背景信号：屏幕截图 / 摄像头摘要 / 普通遥测。它们没有优先级语义，
 # 只有阈值告警（priority_hint≥0.9）或急事（priority_hint≥0.8/命中紧急词）才配 notify。
 BACKGROUND_KINDS = {"screen_caption", "frame_summary", "telemetry"}
+# 非急事提醒类：日历/待办提醒（reminder）、系统通知（notification）。
+# 能进批量说明它既不紧急（无紧急词、priority_hint<0.8）也不是阈值报警，
+# 路由应是「进汇总」digest，而不是打断用户的 notify。
+DIGEST_GUARD_KINDS = {"reminder", "notification"}
 
 
 def _now_ms() -> float:
@@ -164,13 +168,17 @@ class StreamProcessor:
         cp, cr = divmod(res.completion_tokens, n)
         for i, ev in enumerate(batch, 1):
             queued, gr, gc = self.arrivals.get(ev.event_id, (0.0, "", False))
-            guard_hit = False
+            guard_hit = ""
             if not dec.ok:
                 route = "silent"
             elif i in dec.notify and ev.kind in BACKGROUND_KINDS:
                 # 背景信号守卫：能进批量说明它既没过阈值也不是急事，模型判 notify 不允许
                 route = "silent"
-                guard_hit = True
+                guard_hit = "背景信号守卫: notify→silent"
+            elif i in dec.notify and ev.kind in DIGEST_GUARD_KINDS:
+                # 非急事提醒守卫：能进批量的日历提醒/系统通知应进汇总，不该打断用户
+                route = "digest"
+                guard_hit = "非急事提醒守卫: notify→digest"
             elif i in dec.notify:
                 route = "notify"
             elif i in dec.digest:
@@ -181,7 +189,7 @@ class StreamProcessor:
                 route = "silent"
             reason = (f"批量#{bn}: {dec.summary}" if dec.ok else dec.summary)
             if guard_hit:
-                reason += "（背景信号守卫: notify→silent）"
+                reason += f"（{guard_hit}）"
             self._emit(
                 ev, queued, gr, gc, route=route, urgency=ROUTE_URGENCY.get(route, 0.15),
                 reason=reason[:80],

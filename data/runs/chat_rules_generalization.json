@@ -1,0 +1,734 @@
+{
+  "model": "qwen2.5-3b:latest",
+  "results": [
+    {
+      "name": "quiet_1",
+      "label": "静默时段·改写1",
+      "utterance": "晚上 21:30 到早上 6:30 设成免打扰时段",
+      "expect_ops": [
+        "set_quiet_hours"
+      ],
+      "raw_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "21:30",
+          "end": "06:30"
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "21:30",
+          "end": "06:30"
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"set_quiet_hours\",\"start\":\"21:30\",\"end\":\"06:30\"}]}",
+      "reply_text": "好的，…（已生效：静默时段: 21:30–06:30）",
+      "ops_applied": [
+        "静默时段: 21:30–06:30"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "quiet_hours=21:30–06:30",
+          "ok": true,
+          "detail": "{'start': '21:30', 'end': '06:30'}"
+        },
+        {
+          "name": "23:00 普通消息 → silent",
+          "ok": true,
+          "detail": "silent"
+        },
+        {
+          "name": "10:00 普通消息 → 不拦截",
+          "ok": true,
+          "detail": "None"
+        },
+        {
+          "name": "窗口内「报警」→ 不静默（紧急放行）",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 2720.66,
+      "wait_ms": 7.38,
+      "prompt_tokens": 430,
+      "completion_tokens": 34
+    },
+    {
+      "name": "quiet_2",
+      "label": "静默时段·改写2",
+      "utterance": "把静默时间改成 22:00 到 07:00",
+      "expect_ops": [
+        "set_quiet_hours"
+      ],
+      "raw_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "22:00",
+          "end": "07:00"
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "22:00",
+          "end": "07:00"
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"set_quiet_hours\",\"start\":\"22:00\",\"end\":\"07:00\"}]}",
+      "reply_text": "好的，…（已生效：静默时段: 22:00–07:00）",
+      "ops_applied": [
+        "静默时段: 22:00–07:00"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "quiet_hours=22:00–07:00",
+          "ok": true,
+          "detail": "{'start': '22:00', 'end': '07:00'}"
+        },
+        {
+          "name": "23:30 普通消息 → silent",
+          "ok": true,
+          "detail": "silent"
+        },
+        {
+          "name": "10:00 普通消息 → 不拦截",
+          "ok": true,
+          "detail": "None"
+        },
+        {
+          "name": "窗口内「报警」→ 不静默（紧急放行）",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 2640.11,
+      "wait_ms": 0.55,
+      "prompt_tokens": 429,
+      "completion_tokens": 34
+    },
+    {
+      "name": "quiet_3",
+      "label": "静默时段·改写3",
+      "utterance": "以后 20:00 到 06:00 别打扰我",
+      "expect_ops": [
+        "set_quiet_hours"
+      ],
+      "raw_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "20:00",
+          "end": "06:00"
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "20:00",
+          "end": "06:00"
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"set_quiet_hours\",\"start\":\"20:00\",\"end\":\"06:00\"}]}",
+      "reply_text": "好的，…（已生效：静默时段: 20:00–06:00）",
+      "ops_applied": [
+        "静默时段: 20:00–06:00"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "quiet_hours=20:00–06:00",
+          "ok": true,
+          "detail": "{'start': '20:00', 'end': '06:00'}"
+        },
+        {
+          "name": "22:00 普通消息 → silent",
+          "ok": true,
+          "detail": "silent"
+        },
+        {
+          "name": "12:00 普通消息 → 不拦截",
+          "ok": true,
+          "detail": "None"
+        },
+        {
+          "name": "窗口内「报警」→ 不静默（紧急放行）",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 2628.38,
+      "wait_ms": 0.57,
+      "prompt_tokens": 429,
+      "completion_tokens": 34
+    },
+    {
+      "name": "urgent_1",
+      "label": "紧急词·改写1",
+      "utterance": "把「断网」加入紧急关键词",
+      "expect_ops": [
+        "add_urgent_keywords"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_urgent_keywords",
+          "keywords": [
+            "断网"
+          ]
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_urgent_keywords",
+          "keywords": [
+            "断网"
+          ]
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_urgent_keywords\",\"keywords\":[\"断网\"]}]}",
+      "reply_text": "好的，…（已生效：紧急词追加: 断网）",
+      "ops_applied": [
+        "紧急词追加: 断网"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "「断网」进入 urgent_keywords",
+          "ok": true,
+          "detail": "['紧急', '报警', '宕机', '线上事故', '马上', '立刻', '磁盘', '起火', '超时', '断网']"
+        },
+        {
+          "name": "is_urgent(今天遇到了断网)=True",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "深夜「断网」不被静默",
+          "ok": true,
+          "detail": "None"
+        },
+        {
+          "name": "对照句 is_urgent=False",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 1784.81,
+      "wait_ms": 0.59,
+      "prompt_tokens": 418,
+      "completion_tokens": 23
+    },
+    {
+      "name": "urgent_2",
+      "label": "紧急词·改写2",
+      "utterance": "「支付失败」也算紧急词，记得立刻提醒我",
+      "expect_ops": [
+        "add_urgent_keywords"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_urgent_keywords",
+          "keywords": [
+            "支付失败"
+          ]
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_urgent_keywords",
+          "keywords": [
+            "支付失败"
+          ]
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_urgent_keywords\",\"keywords\":[\"支付失败\"]}]}",
+      "reply_text": "好的，…（已生效：紧急词追加: 支付失败）",
+      "ops_applied": [
+        "紧急词追加: 支付失败"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "「支付失败」进入 urgent_keywords",
+          "ok": true,
+          "detail": "['紧急', '报警', '宕机', '线上事故', '马上', '立刻', '磁盘', '起火', '超时', '支付失败']"
+        },
+        {
+          "name": "is_urgent(今天遇到了支付失败)=True",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "深夜「支付失败」不被静默",
+          "ok": true,
+          "detail": "None"
+        },
+        {
+          "name": "对照句 is_urgent=False",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 1812.76,
+      "wait_ms": 0.54,
+      "prompt_tokens": 422,
+      "completion_tokens": 23
+    },
+    {
+      "name": "urgent_3",
+      "label": "紧急词·改写3",
+      "utterance": "把「失联」加进紧急关键词，出现就提醒我",
+      "expect_ops": [
+        "add_urgent_keywords"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_urgent_keywords",
+          "keywords": [
+            "失联"
+          ]
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_urgent_keywords",
+          "keywords": [
+            "失联"
+          ]
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_urgent_keywords\",\"keywords\":[\"失联\"]}]}",
+      "reply_text": "好的，…（已生效：紧急词追加: 失联）",
+      "ops_applied": [
+        "紧急词追加: 失联"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "「失联」进入 urgent_keywords",
+          "ok": true,
+          "detail": "['紧急', '报警', '宕机', '线上事故', '马上', '立刻', '磁盘', '起火', '超时', '失联']"
+        },
+        {
+          "name": "is_urgent(今天遇到了失联)=True",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "深夜「失联」不被静默",
+          "ok": true,
+          "detail": "None"
+        },
+        {
+          "name": "对照句 is_urgent=False",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 1853.37,
+      "wait_ms": 0.51,
+      "prompt_tokens": 424,
+      "completion_tokens": 23
+    },
+    {
+      "name": "digest_1",
+      "label": "邮件汇总·改写1",
+      "utterance": "邮件不用提醒我，直接进汇总就行",
+      "expect_ops": [
+        "add_digest"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_digest",
+          "sources": [
+            "mail"
+          ],
+          "contains": []
+        },
+        {
+          "op": "set_quiet_hours",
+          "start": "22:00",
+          "end": "08:00"
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_digest",
+          "sources": [
+            "mail"
+          ],
+          "contains": []
+        }
+      ],
+      "dropped_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "22:00",
+          "end": "08:00"
+        }
+      ],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_digest\",\"sources\":[\"mail\"],\"contains\":[]},{\"op\":\"set_quiet_hours\",\"start\":\"22:00\",\"end\":\"08:00\"}]}",
+      "reply_text": "好的，…（已生效：mail 全部 → 改为汇总）（已丢弃无依据操作：set_quiet_hours）",
+      "ops_applied": [
+        "mail 全部 → 改为汇总"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "digest_rules 含 mail 全部",
+          "ok": true,
+          "detail": "[{'sources': ['mail'], 'contains': []}]"
+        },
+        {
+          "name": "命中邮件的 pre_filter 结果",
+          "ok": true,
+          "detail": "digest"
+        },
+        {
+          "name": "未命中邮件不受影响（非 digest）",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 3408.74,
+      "wait_ms": 0.53,
+      "prompt_tokens": 419,
+      "completion_tokens": 47
+    },
+    {
+      "name": "digest_2",
+      "label": "邮件汇总·改写2",
+      "utterance": "把所有邮件都放到摘要里，别提醒",
+      "expect_ops": [
+        "add_digest"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_digest",
+          "sources": [
+            "mail"
+          ],
+          "contains": []
+        },
+        {
+          "op": "add_ignore",
+          "sources": [
+            "mail"
+          ],
+          "contains": [
+            "别提醒"
+          ]
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_digest",
+          "sources": [
+            "mail"
+          ],
+          "contains": []
+        }
+      ],
+      "dropped_ops": [
+        {
+          "op": "add_ignore",
+          "sources": [
+            "mail"
+          ],
+          "contains": [
+            "别提醒"
+          ]
+        }
+      ],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_digest\",\"sources\":[\"mail\"],\"contains\":[]},{\"op\":\"add_ignore\",\"sources\":[\"mail\"],\"contains\":[\"别提醒\"]}]}",
+      "reply_text": "好的，…（已生效：mail 全部 → 改为汇总）（已丢弃无依据操作：add_ignore）",
+      "ops_applied": [
+        "mail 全部 → 改为汇总"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "digest_rules 含 mail 全部",
+          "ok": true,
+          "detail": "[{'sources': ['mail'], 'contains': []}]"
+        },
+        {
+          "name": "命中邮件的 pre_filter 结果",
+          "ok": true,
+          "detail": "digest"
+        },
+        {
+          "name": "未命中邮件不受影响（非 digest）",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 2854.11,
+      "wait_ms": 0.49,
+      "prompt_tokens": 420,
+      "completion_tokens": 38
+    },
+    {
+      "name": "digest_3",
+      "label": "邮件汇总·改写3",
+      "utterance": "带「发票」的邮件别提醒我，归到汇总",
+      "expect_ops": [
+        "add_digest"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_digest",
+          "sources": [
+            "mail"
+          ],
+          "contains": [
+            "发票"
+          ]
+        },
+        {
+          "op": "set_quiet_hours",
+          "start": "22:00",
+          "end": "08:00"
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_digest",
+          "sources": [
+            "mail"
+          ],
+          "contains": [
+            "发票"
+          ]
+        }
+      ],
+      "dropped_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "22:00",
+          "end": "08:00"
+        }
+      ],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_digest\",\"sources\":[\"mail\"],\"contains\":[\"发票\"]},{\"op\":\"set_quiet_hours\",\"start\":\"22:00\",\"end\":\"08:00\"}]}",
+      "reply_text": "好的，…（已生效：mail 含[发票] → 改为汇总）（已丢弃无依据操作：set_quiet_hours）",
+      "ops_applied": [
+        "mail 含[发票] → 改为汇总"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "digest_rules 含带关键词的 mail 规则",
+          "ok": true,
+          "detail": "[{'sources': ['mail'], 'contains': ['发票']}]"
+        },
+        {
+          "name": "命中邮件的 pre_filter 结果",
+          "ok": true,
+          "detail": "digest"
+        },
+        {
+          "name": "未命中邮件不受影响（非 digest）",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 3512.11,
+      "wait_ms": 0.48,
+      "prompt_tokens": 423,
+      "completion_tokens": 48
+    },
+    {
+      "name": "ignore_1",
+      "label": "群消息忽略·改写1",
+      "utterance": "群里带「接龙」的消息都屏蔽掉",
+      "expect_ops": [
+        "add_ignore"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_ignore",
+          "sources": [
+            "im"
+          ],
+          "contains": [
+            "接龙"
+          ]
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_ignore",
+          "sources": [
+            "im"
+          ],
+          "contains": [
+            "接龙"
+          ]
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_ignore\",\"sources\":[\"im\"],\"contains\":[\"接龙\"]}]}",
+      "reply_text": "好的，…（已生效：im 含[接龙] → 忽略）",
+      "ops_applied": [
+        "im 含[接龙] → 忽略"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "ignore_rules 含新的 im 关键词规则",
+          "ok": true,
+          "detail": "[{'sources': ['im'], 'contains': ['广告', '优惠券', '拼单', '秒杀', '砍一刀'], 'route': 'ignore'}, {'sources': ['mail'], 'contains': ['Newsletter', '周报订阅', '退订'], 'route': 'ignore'}, {'sources': ['im'], 'contains': ['接龙']}]"
+        },
+        {
+          "name": "命中消息 → ignore",
+          "ok": true,
+          "detail": "ignore"
+        },
+        {
+          "name": "对照消息不命中 → 不 ignore",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 2013.05,
+      "wait_ms": 0.79,
+      "prompt_tokens": 420,
+      "completion_tokens": 26
+    },
+    {
+      "name": "ignore_2",
+      "label": "群消息忽略·改写2",
+      "utterance": "聊天里发「砍价」链接的直接忽略",
+      "expect_ops": [
+        "add_ignore"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_ignore",
+          "sources": [
+            "im"
+          ],
+          "contains": [
+            "砍价"
+          ]
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_ignore",
+          "sources": [
+            "im"
+          ],
+          "contains": [
+            "砍价"
+          ]
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_ignore\",\"sources\":[\"im\"],\"contains\":[\"砍价\"]}]}",
+      "reply_text": "好的，…（已生效：im 含[砍价] → 忽略）",
+      "ops_applied": [
+        "im 含[砍价] → 忽略"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "ignore_rules 含新的 im 关键词规则",
+          "ok": true,
+          "detail": "[{'sources': ['im'], 'contains': ['广告', '优惠券', '拼单', '秒杀', '砍一刀'], 'route': 'ignore'}, {'sources': ['mail'], 'contains': ['Newsletter', '周报订阅', '退订'], 'route': 'ignore'}, {'sources': ['im'], 'contains': ['砍价']}]"
+        },
+        {
+          "name": "命中消息 → ignore",
+          "ok": true,
+          "detail": "ignore"
+        },
+        {
+          "name": "对照消息不命中 → 不 ignore",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 1963.08,
+      "wait_ms": 0.45,
+      "prompt_tokens": 421,
+      "completion_tokens": 26
+    },
+    {
+      "name": "ignore_3",
+      "label": "群消息忽略·改写3",
+      "utterance": "以后带「问卷」的邮件全部忽略",
+      "expect_ops": [
+        "add_ignore"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_ignore",
+          "sources": [
+            "mail"
+          ],
+          "contains": [
+            "问卷"
+          ]
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_ignore",
+          "sources": [
+            "mail"
+          ],
+          "contains": [
+            "问卷"
+          ]
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_ignore\",\"sources\":[\"mail\"],\"contains\":[\"问卷\"]}]}",
+      "reply_text": "好的，…（已生效：mail 含[问卷] → 忽略）",
+      "ops_applied": [
+        "mail 含[问卷] → 忽略"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "ignore_rules 含新的 im 关键词规则",
+          "ok": true,
+          "detail": "[{'sources': ['im'], 'contains': ['广告', '优惠券', '拼单', '秒杀', '砍一刀'], 'route': 'ignore'}, {'sources': ['mail'], 'contains': ['Newsletter', '周报订阅', '退订'], 'route': 'ignore'}, {'sources': ['mail'], 'contains': ['问卷']}]"
+        },
+        {
+          "name": "命中消息 → ignore",
+          "ok": true,
+          "detail": "ignore"
+        },
+        {
+          "name": "对照消息不命中 → 不 ignore",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 1959.61,
+      "wait_ms": 0.56,
+      "prompt_tokens": 419,
+      "completion_tokens": 25
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+
+=== [静默时段] '晚上 22:00 到早上 8:00 设成静默时段，别打扰我'
+  模型原始 ops: [{'op': 'set_quiet_hours', 'start': '22:00', 'end': '08:00'}]
+  生效 ops: [{'op': 'set_quiet_hours', 'start': '22:00', 'end': '08:00'}]
+  期望 ops: ['set_quiet_hours'] → OK
+  reply: 好的，…（已生效：静默时段: 22:00–08:00）
+  applied: ['静默时段: 22:00–08:00'] | latency=2710ms tokens=434+34
+    [OK] quiet_hours=22:00–08:00
+    [OK] 23:30 普通消息 → silent
+    [OK] 07:30 普通消息 → silent
+    [OK] 10:00 普通消息 → 不拦截
+    [OK] 23:30 报警（紧急）→ 不静默
+  → 用例结果: PASS
+
+=== [紧急词] '把「崩溃」加进紧急关键词，这种事立刻提醒我'
+  模型原始 ops: [{'op': 'add_urgent_keywords', 'keywords': ['崩溃']}]
+  生效 ops: [{'op': 'add_urgent_keywords', 'keywords': ['崩溃']}]
+  期望 ops: ['add_urgent_keywords'] → OK
+  reply: 好的，…（已生效：紧急词追加: 崩溃）
+  applied: ['紧急词追加: 崩溃'] | latency=1857ms tokens=424+22
+    [OK] 「崩溃」进入 urgent_keywords（原配置里没有）
+    [OK] is_urgent(支付服务崩溃了)=True
+    [OK] 深夜「崩溃」不被静默
+    [OK] 对照句 is_urgent=False
+  → 用例结果: PASS
+
+=== [邮件汇总] '邮件先别提醒我，都放到汇总里'
+  模型原始 ops: [{'op': 'add_digest', 'sources': ['mail'], 'contains': []}, {'op': 'set_quiet_hours', 'start': '22:00', 'end': '08:00'}]
+  守卫丢弃(无依据): [{'op': 'set_quiet_hours', 'start': '22:00', 'end': '08:00'}]
+  生效 ops: [{'op': 'add_digest', 'sources': ['mail'], 'contains': []}]
+  期望 ops: ['add_digest'] → OK
+  reply: 好的，…（已生效：mail 全部 → 改为汇总）（已丢弃无依据操作：set_quiet_hours）
+  applied: ['mail 全部 → 改为汇总'] | latency=3544ms tokens=420+47
+    [OK] digest_rules 含 mail 来源
+    [OK] 邮件事件 → digest
+    [OK] 同内容 im 事件不受影响
+    [OK] quiet_hours 未被误改（仍 23:00–07:00）
+  → 用例结果: PASS
+
+=== [群消息忽略（复测）] '以后群里带「图片」「表情」的消息直接忽略'
+  模型原始 ops: [{'op': 'add_ignore', 'sources': ['im'], 'contains': ['图片', '表情']}]
+  生效 ops: [{'op': 'add_ignore', 'sources': ['im'], 'contains': ['图片', '表情']}]
+  期望 ops: ['add_ignore'] → OK
+  reply: 好的，…（已生效：im 含[图片,表情] → 忽略）
+  applied: ['im 含[图片,表情] → 忽略'] | latency=2047ms tokens=421+26
+    [OK] im「图片」→ ignore
+    [OK] im「[表情]」→ ignore
+    [OK] 对照 im 文本不命中
+  → 用例结果: PASS
+
+汇总: 4/4 用例通过
+结果已写入: D:\Projects\pa51\data\runs\chat_rules_real_test.json

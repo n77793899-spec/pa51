@@ -57,9 +57,9 @@
         }
       ],
       "case_pass": true,
-      "latency_ms": 2657.83,
-      "wait_ms": 7.14,
-      "prompt_tokens": 346,
+      "latency_ms": 2709.61,
+      "wait_ms": 8.2,
+      "prompt_tokens": 434,
       "completion_tokens": 34
     },
     {
@@ -115,9 +115,9 @@
         }
       ],
       "case_pass": true,
-      "latency_ms": 1806.76,
-      "wait_ms": 0.58,
-      "prompt_tokens": 336,
+      "latency_ms": 1857.4,
+      "wait_ms": 0.57,
+      "prompt_tokens": 424,
       "completion_tokens": 22
     },
     {
@@ -186,9 +186,9 @@
         }
       ],
       "case_pass": true,
-      "latency_ms": 3524.64,
-      "wait_ms": 0.57,
-      "prompt_tokens": 332,
+      "latency_ms": 3543.51,
+      "wait_ms": 0.87,
+      "prompt_tokens": 420,
       "completion_tokens": 47
     },
     {
@@ -247,9 +247,9 @@
         }
       ],
       "case_pass": true,
-      "latency_ms": 2023.92,
-      "wait_ms": 0.61,
-      "prompt_tokens": 333,
+      "latency_ms": 2047.17,
+      "wait_ms": 0.63,
+      "prompt_tokens": 421,
       "completion_tokens": 26
     }
   ]

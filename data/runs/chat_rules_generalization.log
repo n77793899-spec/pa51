@@ -1,0 +1,117 @@
+
+=== [静默时段·改写1] '晚上 21:30 到早上 6:30 设成免打扰时段'
+  原始 ops: [{'op': 'set_quiet_hours', 'start': '21:30', 'end': '06:30'}] | 守卫丢弃: []
+  生效 ops: [{'op': 'set_quiet_hours', 'start': '21:30', 'end': '06:30'}] | 期望: ['set_quiet_hours'] → OK
+  applied: ['静默时段: 21:30–06:30'] | latency=2721ms tokens=430+34
+    [OK] quiet_hours=21:30–06:30
+    [OK] 23:00 普通消息 → silent
+    [OK] 10:00 普通消息 → 不拦截
+    [OK] 窗口内「报警」→ 不静默（紧急放行）
+  → PASS
+
+=== [静默时段·改写2] '把静默时间改成 22:00 到 07:00'
+  原始 ops: [{'op': 'set_quiet_hours', 'start': '22:00', 'end': '07:00'}] | 守卫丢弃: []
+  生效 ops: [{'op': 'set_quiet_hours', 'start': '22:00', 'end': '07:00'}] | 期望: ['set_quiet_hours'] → OK
+  applied: ['静默时段: 22:00–07:00'] | latency=2640ms tokens=429+34
+    [OK] quiet_hours=22:00–07:00
+    [OK] 23:30 普通消息 → silent
+    [OK] 10:00 普通消息 → 不拦截
+    [OK] 窗口内「报警」→ 不静默（紧急放行）
+  → PASS
+
+=== [静默时段·改写3] '以后 20:00 到 06:00 别打扰我'
+  原始 ops: [{'op': 'set_quiet_hours', 'start': '20:00', 'end': '06:00'}] | 守卫丢弃: []
+  生效 ops: [{'op': 'set_quiet_hours', 'start': '20:00', 'end': '06:00'}] | 期望: ['set_quiet_hours'] → OK
+  applied: ['静默时段: 20:00–06:00'] | latency=2628ms tokens=429+34
+    [OK] quiet_hours=20:00–06:00
+    [OK] 22:00 普通消息 → silent
+    [OK] 12:00 普通消息 → 不拦截
+    [OK] 窗口内「报警」→ 不静默（紧急放行）
+  → PASS
+
+=== [紧急词·改写1] '把「断网」加入紧急关键词'
+  原始 ops: [{'op': 'add_urgent_keywords', 'keywords': ['断网']}] | 守卫丢弃: []
+  生效 ops: [{'op': 'add_urgent_keywords', 'keywords': ['断网']}] | 期望: ['add_urgent_keywords'] → OK
+  applied: ['紧急词追加: 断网'] | latency=1785ms tokens=418+23
+    [OK] 「断网」进入 urgent_keywords
+    [OK] is_urgent(今天遇到了断网)=True
+    [OK] 深夜「断网」不被静默
+    [OK] 对照句 is_urgent=False
+  → PASS
+
+=== [紧急词·改写2] '「支付失败」也算紧急词，记得立刻提醒我'
+  原始 ops: [{'op': 'add_urgent_keywords', 'keywords': ['支付失败']}] | 守卫丢弃: []
+  生效 ops: [{'op': 'add_urgent_keywords', 'keywords': ['支付失败']}] | 期望: ['add_urgent_keywords'] → OK
+  applied: ['紧急词追加: 支付失败'] | latency=1813ms tokens=422+23
+    [OK] 「支付失败」进入 urgent_keywords
+    [OK] is_urgent(今天遇到了支付失败)=True
+    [OK] 深夜「支付失败」不被静默
+    [OK] 对照句 is_urgent=False
+  → PASS
+
+=== [紧急词·改写3] '把「失联」加进紧急关键词，出现就提醒我'
+  原始 ops: [{'op': 'add_urgent_keywords', 'keywords': ['失联']}] | 守卫丢弃: []
+  生效 ops: [{'op': 'add_urgent_keywords', 'keywords': ['失联']}] | 期望: ['add_urgent_keywords'] → OK
+  applied: ['紧急词追加: 失联'] | latency=1853ms tokens=424+23
+    [OK] 「失联」进入 urgent_keywords
+    [OK] is_urgent(今天遇到了失联)=True
+    [OK] 深夜「失联」不被静默
+    [OK] 对照句 is_urgent=False
+  → PASS
+
+=== [邮件汇总·改写1] '邮件不用提醒我，直接进汇总就行'
+  原始 ops: [{'op': 'add_digest', 'sources': ['mail'], 'contains': []}, {'op': 'set_quiet_hours', 'start': '22:00', 'end': '08:00'}] | 守卫丢弃: [{'op': 'set_quiet_hours', 'start': '22:00', 'end': '08:00'}]
+  生效 ops: [{'op': 'add_digest', 'sources': ['mail'], 'contains': []}] | 期望: ['add_digest'] → OK
+  applied: ['mail 全部 → 改为汇总'] | latency=3409ms tokens=419+47
+    [OK] digest_rules 含 mail 全部
+    [OK] 命中邮件的 pre_filter 结果
+    [OK] 未命中邮件不受影响（非 digest）
+  → PASS
+
+=== [邮件汇总·改写2] '把所有邮件都放到摘要里，别提醒'
+  原始 ops: [{'op': 'add_digest', 'sources': ['mail'], 'contains': []}, {'op': 'add_ignore', 'sources': ['mail'], 'contains': ['别提醒']}] | 守卫丢弃: [{'op': 'add_ignore', 'sources': ['mail'], 'contains': ['别提醒']}]
+  生效 ops: [{'op': 'add_digest', 'sources': ['mail'], 'contains': []}] | 期望: ['add_digest'] → OK
+  applied: ['mail 全部 → 改为汇总'] | latency=2854ms tokens=420+38
+    [OK] digest_rules 含 mail 全部
+    [OK] 命中邮件的 pre_filter 结果
+    [OK] 未命中邮件不受影响（非 digest）
+  → PASS
+
+=== [邮件汇总·改写3] '带「发票」的邮件别提醒我，归到汇总'
+  原始 ops: [{'op': 'add_digest', 'sources': ['mail'], 'contains': ['发票']}, {'op': 'set_quiet_hours', 'start': '22:00', 'end': '08:00'}] | 守卫丢弃: [{'op': 'set_quiet_hours', 'start': '22:00', 'end': '08:00'}]
+  生效 ops: [{'op': 'add_digest', 'sources': ['mail'], 'contains': ['发票']}] | 期望: ['add_digest'] → OK
+  applied: ['mail 含[发票] → 改为汇总'] | latency=3512ms tokens=423+48
+    [OK] digest_rules 含带关键词的 mail 规则
+    [OK] 命中邮件的 pre_filter 结果
+    [OK] 未命中邮件不受影响（非 digest）
+  → PASS
+
+=== [群消息忽略·改写1] '群里带「接龙」的消息都屏蔽掉'
+  原始 ops: [{'op': 'add_ignore', 'sources': ['im'], 'contains': ['接龙']}] | 守卫丢弃: []
+  生效 ops: [{'op': 'add_ignore', 'sources': ['im'], 'contains': ['接龙']}] | 期望: ['add_ignore'] → OK
+  applied: ['im 含[接龙] → 忽略'] | latency=2013ms tokens=420+26
+    [OK] ignore_rules 含新的 im 关键词规则
+    [OK] 命中消息 → ignore
+    [OK] 对照消息不命中 → 不 ignore
+  → PASS
+
+=== [群消息忽略·改写2] '聊天里发「砍价」链接的直接忽略'
+  原始 ops: [{'op': 'add_ignore', 'sources': ['im'], 'contains': ['砍价']}] | 守卫丢弃: []
+  生效 ops: [{'op': 'add_ignore', 'sources': ['im'], 'contains': ['砍价']}] | 期望: ['add_ignore'] → OK
+  applied: ['im 含[砍价] → 忽略'] | latency=1963ms tokens=421+26
+    [OK] ignore_rules 含新的 im 关键词规则
+    [OK] 命中消息 → ignore
+    [OK] 对照消息不命中 → 不 ignore
+  → PASS
+
+=== [群消息忽略·改写3] '以后带「问卷」的邮件全部忽略'
+  原始 ops: [{'op': 'add_ignore', 'sources': ['mail'], 'contains': ['问卷']}] | 守卫丢弃: []
+  生效 ops: [{'op': 'add_ignore', 'sources': ['mail'], 'contains': ['问卷']}] | 期望: ['add_ignore'] → OK
+  applied: ['mail 含[问卷] → 忽略'] | latency=1960ms tokens=419+25
+    [OK] ignore_rules 含新的 im 关键词规则
+    [OK] 命中消息 → ignore
+    [OK] 对照消息不命中 → 不 ignore
+  → PASS
+
+汇总: 12/12 用例通过
+结果已写入: D:\Projects\pa51\data\runs\chat_rules_generalization.json

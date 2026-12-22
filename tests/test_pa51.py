@@ -429,6 +429,55 @@ class TestPipelineV04(unittest.TestCase):
             self.assertIn("背景信号守卫", by_source[src].reason)
         self.assertEqual(gw.total_calls, 1)
 
+    def test_reminder_and_notification_guard_downgrade_to_digest(self):
+        """非急事的日历提醒 / 系统通知在批量里被判 notify 时降级 digest；普通 im 消息保留 notify。"""
+        from pa51.llm import ChatResult
+        from pa51.pipeline_v04 import run_pipeline_v04
+        from pa51.rules import RuleSet
+        from pa51.store import EventStore
+
+        class _NotifyAllBatchClient:
+            name = "bad"
+            model = "bad-model"
+
+            def complete(self, messages, *, max_tokens=160, temperature=0.0):
+                return ChatResult(
+                    text='{"notify":[1,2,3],"digest":[],"ignore":[],"summary":"全部提醒"}',
+                    prompt_tokens=10, completion_tokens=5, latency_ms=1.0, model="bad-model",
+                )
+
+        evs = [
+            _sample_event(source="im", kind="message", content="这个先这样吧",
+                          session_id="im:group:team", ts="2026-01-15T09:00:00+08:00"),
+            _sample_event(source="calendar", kind="reminder", content="日历提醒：15:00 项目评审（会议室 302）",
+                          session_id="calendar:primary", ts="2026-01-15T09:00:30+08:00"),
+            _sample_event(source="im", kind="notification", content="系统提醒：你有 1 条待审批的请假流程",
+                          session_id="im:hr-bot", dedupe_key="im:hr-bot:leave-42",
+                          ts="2026-01-15T09:01:00+08:00"),
+        ]
+        rules = RuleSet(quiet_hours={"start": "23:00", "end": "07:00"}, urgent_keywords=[])
+        with tempfile.TemporaryDirectory() as td:
+            replay = Path(td) / "nd.jsonl"
+            replay.write_text(
+                "\n".join(json.dumps(Event.from_dict(e).to_dict(), ensure_ascii=False) for e in evs) + "\n",
+                encoding="utf-8",
+            )
+            store = EventStore(Path(td) / "e.sqlite", Path(td) / "raw")
+            gw = LLMGateway(_NotifyAllBatchClient(), max_concurrency=1)
+
+            async def _go():
+                return await run_pipeline_v04(replay, gw, rules, store)
+
+            outcomes = asyncio.run(_go())
+            store.close()
+
+        by_kind = {o.kind: o for o in outcomes}
+        self.assertEqual(by_kind["message"].route, "notify")
+        for kind in ("reminder", "notification"):
+            self.assertEqual(by_kind[kind].route, "digest", kind)
+            self.assertIn("非急事提醒守卫", by_kind[kind].reason)
+        self.assertEqual(gw.total_calls, 1)
+
 
 class TestChatRules(unittest.TestCase):
     def test_parse_and_apply_ops(self):
@@ -510,6 +559,16 @@ class TestChatRules(unittest.TestCase):
         )
         self.assertEqual(keep6, [])
         self.assertEqual(len(dropped6), 1)
+        # 模型把意图词本身当关键词（add_ignore contains ["别提醒"]）→ 无依据，丢弃；add_digest 保留
+        keep7, dropped7 = sanitize_ops(
+            [
+                {"op": "add_digest", "sources": ["mail"], "contains": []},
+                {"op": "add_ignore", "sources": ["mail"], "contains": ["别提醒"]},
+            ],
+            "把所有邮件都放到摘要里，别提醒",
+        )
+        self.assertEqual([o["op"] for o in keep7], ["add_digest"])
+        self.assertEqual([o["op"] for o in dropped7], ["add_ignore"])
 
     def test_mock_chat_parsing(self):
         from pa51.chat_rules import CHAT_SYSTEM_PROMPT, parse_chat_output

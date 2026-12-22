@@ -35,6 +35,7 @@ FILES: list[tuple[str, str]] = [
     ("results/compare_b0_vs_v02_v03_v04.md", "data/runs/compare_b0_vs_v02_v03_v04.md"),
     ("results/real_compare_table.md", "data/runs/real_compare_table.md"),
     ("results/chat_rules_real_test.json", "data/runs/chat_rules_real_test.json"),
+    ("results/chat_rules_generalization.json", "data/runs/chat_rules_generalization.json"),
     ("results/batch_prompt_ab1.json", "data/exp/batch_prompt/ab1.json"),
 ]
 SUMMARY_GLOBS = [

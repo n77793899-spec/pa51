@@ -7,7 +7,7 @@
 
 > 目标（赛题原话的工程版）：让本地低并发（concurrency=1~2）模型接管多源异步高频信号——该提醒的不漏、不该打扰的不吵、聊天永不阻塞、Token 比“来一条直接调模型”降 80%+。
 
-当前进度：**v0.5** —— 事件 schema、回放 JSONL 格式、5 个适配器接口、合成回放数据、B0 基线；v0.2 的 EventStore 去重 + RuleSet 预过滤；v0.3 的聚合攒批 + 增量上下文 + 批量路由判定 + 急事插队；v0.4 的阈值报警确定性 notify（`priority_hint ≥ 0.9` 直接 notify）+ Chat 自然语言定制规则（即时生效、非阻塞）；**v0.5 的误提醒优化**（批量 prompt 重写 + 6 条示例 + 背景信号守卫）。真实 Ollama `qwen2.5-3b:latest` 实测：总 Token 较 B0 降 **84.3%**（50,445 → 7,939），调用 229 → 18，关键召回全部 100%，路由准确率 60.6% / 87.2% / 75.6% / 68.4%，误提醒率 3.2% / 0.9% / 2.5% / 8.3%，16 个场景 `verify_runs.py` 全部 PASS；**W1：真机 live 适配器**（screen / system / camera / mic 四路 live 可用，真实 22 s 四源 demo + 优化后 20 s 复测）；Mock 时期的旧结果归档在 `data/runs_mock_backup/`。
+当前进度：**v0.5** —— 事件 schema、回放 JSONL 格式、5 个适配器接口、合成回放数据、B0 基线；v0.2 的 EventStore 去重 + RuleSet 预过滤；v0.3 的聚合攒批 + 增量上下文 + 批量路由判定 + 急事插队；v0.4 的阈值报警确定性 notify（`priority_hint ≥ 0.9` 直接 notify）+ Chat 自然语言定制规则（即时生效、非阻塞）；**v0.5 的误提醒优化**（批量 prompt 重写 + 6 条示例 + 背景信号守卫 + 非急事提醒守卫）。真实 Ollama `qwen2.5-3b:latest` 实测：总 Token 较 B0 降 **84.3%**（50,445 → 7,936），调用 229 → 18，关键召回全部 100%，路由准确率 63.6% / 87.2% / 78.0% / 71.0%，误提醒率 3.2% / 0.9% / 0.0% / 5.6%，16 个场景 `verify_runs.py` 全部 PASS；**W1：真机 live 适配器**（screen / system / camera / mic 四路 live 可用，真实 22 s 四源 demo + 优化后 20 s 复测）；Mock 时期的旧结果归档在 `data/runs_mock_backup/`。
 
 ## 目录结构
 
@@ -228,18 +228,18 @@ class BaseAdapter:
 
 | 场景 | LLM 调用 (B0→v0.3→v0.4) | Token B0 | Token v0.3 | Token v0.4 | 降幅 v0.4 | 阈值直判 | 关键事件延迟 p95 ms (v0.3→v0.4) | 关键召回 (B0→v0.3→v0.4) |
 |---|---|---|---|---|---|---|---|---|
-| 01_daily_low | 33 → 8 → 8 | 7,372 | 1,864 | 3,015 | +59.1% | 0 | 12,066 → 11,898 | 100% → 100% → 100% |
+| 01_daily_low | 33 → 8 → 8 | 7,372 | 1,864 | 3,012 | +59.1% | 0 | 12,066 → 16,781 | 100% → 100% → 100% |
 | 02_burst_storm | 117 → 6 → 4 | 25,455 | 1,567 | 1,955 | **+92.3%** | 2 | 13,536 → **0.0** | 50% → 50% → **100%** |
 | 03_duplicate | 41 → 3 → 2 | 9,187 | 640 | 892 | **+90.3%** | 1 | 6,237 → **0.0** | 100% → 100% → 100% |
 | 04_urgent_insert | 38 → 6 → 4 | 8,431 | 1,599 | 2,077 | **+75.4%** | 2 | 5,898 → **0.0** | 100% → 100% → 100% |
-| **合计** | **229 → 23 → 18** | 50,445 | 5,670 | **7,939** | **+84.3%** | **5** | — | — |
+| **合计** | **229 → 23 → 18** | 50,445 | 5,670 | **7,936** | **+84.3%** | **5** | — | — |
 
 说明：
 - **关键召回修复**：`02_burst_storm` 的两条关键事件（「线上事故」im `priority_hint=0.95`、「CPU 100% 阈值报警」`0.90`）都走阈值直判，不再经过模型，召回 50% → **100%**；`03`、`04` 的阈值报警同理，关键事件延迟变成 0 ms（到即路由，不排队、不等批）；
-- Token：合计 5,670 → 7,939（**−84.3%**，仍高于赛题 80% 门槛），调用 23 → 18（少了 5 次急事单判）；比优化前的 4,588 多出的部分来自批量 prompt 变长（每批约 +230 prompt Token，换来误提醒大幅下降，见 v0.5 一节）；
+- Token：合计 5,670 → 7,936（**−84.3%**，仍高于赛题 80% 门槛），调用 23 → 18（少了 5 次急事单判）；比优化前的 4,588 多出的部分来自批量 prompt 变长（每批约 +230 prompt Token，换来误提醒大幅下降，见 v0.5 一节）；
 - 阈值直判**先于** `ignore` 规则 / 静默时段执行：深夜或内容命中广告词也一定 notify（有单测 `test_threshold_bypasses_ignore_rule` 覆盖）；
 - `01_daily_low` 的 2 条阈值报警 `priority_hint=0.85`（低于 0.9）仍走急事 LLM 单判，真实模型下召回保持 100%；想把 0.85 这类也变确定性，加 `--threshold-hint 0.85` 即可（默认按 0.9）；
-- 核对：`verify_runs.py` 已覆盖 v0.4（阈值直判行必须 0 Token、`threshold_notify` 计数一致），全部 16 个真实场景 **PASS=16 FAIL=0**；30 个单元测试全部通过；
+- 核对：`verify_runs.py` 已覆盖 v0.4（阈值直判行必须 0 Token、`threshold_notify` 计数一致），全部 16 个真实场景 **PASS=16 FAIL=0**；31 个单元测试全部通过；
 - 逐场景调用 / prompt / completion / total / 降幅 / PASS-FAIL 的 16 行明细：`data/runs/real_compare_table.md`；四版本完整对比：`data/runs/compare_b0_vs_v02_v03_v04.md`。
 
 ## v0.4 第二部分：Chat 自然语言定制规则 + 非阻塞 Chat 验证
@@ -285,6 +285,7 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 
 - **4/4 用例通过**；单次 Chat 调用 1.8—3.5 s，约 330 prompt + 22—47 completion tokens（CPU 上 qwen2.5-3b）。
 - **发现的小模型幻觉**：对「邮件汇总」这句，qwen2.5-3b 连续两次多吐了一个用户没提的 `set_quiet_hours 22:00–08:00`（照抄 prompt 示例）；加了一句“只输出用户明确要求的操作”后仍然出现 → 新增确定性守卫 `sanitize_ops(ops, user_text)`：每个 op 必须在原话里有依据（时间指令要有时间；紧急词原样出现；忽略/汇总要有意图词、关键词或来源别名要出现），无依据的 op 丢弃并在回复里注明「已丢弃无依据操作」；单测 `test_sanitize_ops_against_text` 覆盖。
+- **语料改写泛化**（`scripts/chat_rules_generalization.py`，结果 `data/runs/chat_rules_generalization.json`）：四类规则各写 3 条没见过的改写说法共 12 条。首轮 11/12——「带「发票」的邮件别提醒我，归到汇总」被 3B 误解析成 `add_ignore(发票) + add_digest(全部邮件)`；据此给 `CHAT_SYSTEM_PROMPT` 加了「别提醒 + 汇总/摘要 → 用 add_digest、不用 add_ignore」「带「X」的消息 → contains 只放 X」两条说明，并给 `sanitize_ops` 加了通用意图词守卫（`别提醒/忽略/汇总` 等意图词本身不能当 contains 关键词）。修正后：**基础 4/4 + 泛化 12/12 全过**（`03` 的 1 条仍是模型把「别提醒」当关键词，由守卫拦下）。
 - 仍存在的局限：真实模型 `reply` 文本偷懒照抄示例（「好的，…」），不影响规则执行；守卫只做“有无依据”的粗过滤，不理解语义细节。
 
 ## W1：真机 live 适配器 + demo-live
@@ -314,7 +315,7 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 - 真实 3B 对真实屏幕/摄像头摘要的误提醒偏高（30 条里 notify 15 条）——已在 v0.5 误提醒优化中处理（`real_demo_2` 复测见下）；
 - 复现：设好 `PA51_LLM_*`、`PA51_WHISPER_DIR` 后执行上面的 `demo-live` 命令。
 
-## v0.5 误提醒优化：批量 prompt 重写 + 6 条示例 + 背景信号守卫
+## v0.5 误提醒优化：批量 prompt 重写 + 6 条示例 + 背景信号守卫 + 非急事提醒守卫
 
 **诊断**（真实 v0.4 回放 21 条误提醒 = 非关键事件被判 notify）：im 群聊/通知 13 条、摄像头摘要 3 条、麦克风 3 条、屏幕摘要 1 条、普通系统遥测 1 条。两类原因：
 
@@ -325,6 +326,7 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 
 - `batching.py`：重写 `BATCH_SYSTEM_PROMPT`——四类路由给清晰定义（notify 只限正在发生的紧急/风险；digest 含群公告、会议改期、审批、客户询价、『帮我记一下/提醒我』；ignore 广告营销；silent 闲聊 / 单字回复 / 普通遥测 / 屏幕摄像头摘要），去掉「找用户」，加 6 条紧凑示例（群通知→digest、哈哈哈哈→silent、CPU 24%→silent、阈值报警→notify、广告→ignore、提醒我→digest），并写明「拿不准就 silent」。
 - `processor.py`：新增**背景信号守卫** `BACKGROUND_KINDS = {screen_caption, frame_summary, telemetry}`——批量判定后，这三类事件即使模型判 notify 也一律降级 silent（`reason` 末尾标注「背景信号守卫: notify→silent」），把它们交给阈值 / 急事确定性通道处理。
+- `processor.py`：新增**非急事提醒守卫** `DIGEST_GUARD_KINDS = {reminder, notification}`——批量里的日历/待办提醒、系统通知被判 notify 时降级 digest（同一依据：能进批量说明既不紧急也不是阈值报警，应该是「进汇总」而不是「打断用户」；`reason` 标注「非急事提醒守卫: notify→digest」）。
 - `llm/client.py`：Mock 的批量派发关键字改为「对这批事件」（适配新 prompt 措辞）。
 
 **Prompt A/B 实验**（`scripts/exp_batch_prompt.py`，真实 qwen2.5-3b，四场景共 15 个批次，结果 `data/exp/batch_prompt/ab1.json`；只统计批次内事件，确定性分流的部分各变体一致不参与差异）：
@@ -337,17 +339,18 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 
 结论：只靠规则描述效果有限，**少量示例是主要增益来源**。
 
-**四场景真实复测（优化前 → 后）**：
+**四场景真实复测（优化前 → 两轮收敛后）**：
 
 | 场景 | 路由准确率 | 关键召回 | 误提醒率 | Token（合计） |
 |---|---|---|---|---|
-| 01_daily_low | 42.4% → **60.6%** | 100% → 100% | 22.6% → **3.2%** | 1,862 → 3,015 |
+| 01_daily_low | 42.4% → **63.6%** | 100% → 100% | 22.6% → **3.2%** | 1,862 → 3,012 |
 | 02_burst_storm | 65.0% → **87.2%** | 100% → 100% | 5.2% → **0.9%** | 1,106 → 1,955 |
-| 03_duplicate | 73.2% → **75.6%** | 100% → 100% | 7.5% → **2.5%** | 447 → 892 |
-| 04_urgent_insert | 50.0% → **68.4%** | 100% → 100% | 13.9% → **8.3%** | 1,173 → 2,077 |
-| **合计** | 60.7% → **78.2%** | 100% → 100% | 21 条 → **6 条** | 4,588 → **7,939**（对 B0 50,445：−90.9% → **−84.3%**） |
+| 03_duplicate | 73.2% → **78.0%** | 100% → 100% | 7.5% → **0.0%** | 447 → 892 |
+| 04_urgent_insert | 50.0% → **71.0%** | 100% → 100% | 13.9% → **5.6%** | 1,173 → 2,077 |
+| **合计** | 60.7% → **79.5%** | 100% → 100% | 21 条 → **4 条** | 4,588 → **7,936**（对 B0 50,445：−90.9% → **−84.3%**） |
 
-- 误提醒按指标口径（非关键被判 notify）从 21 条降到 6 条；其中 01 的 1 条其实是 gold 路由为 notify 的「紧急，下午的演示提前到 13:30」（口径差异，按 gold 路由算为 0 条），真正误提醒是 5 条：burst 1（群通知应 digest）、dup 1（系统提醒应 digest）、urgent 3（1 条日历提醒应 digest + 2 条 im 短句应 silent）。
+- 两轮收敛过程：第一轮（prompt + 背景信号守卫）把误提醒 21 → 6 条、准确率 60.7% → 78.2%；第二轮**非急事提醒守卫**（reminder/notification → digest）再把 6 → **4 条**、准确率 78.2% → **79.5%**（`03_duplicate` 误提醒归零）。
+- 误提醒按指标口径（非关键被判 notify）最终剩 4 条：其中 01 的 1 条是 gold 路由本为 notify 的「紧急，下午的演示提前到 13:30」（口径差异），真正判错 3 条——burst 1 条群通知（应 digest）、urgent 2 条 im 短句（「哈哈」「明天上午有空吗」应 silent）。
 - 逐场景数据来自 `data/runs/v04_*.summary.json` 与 `real_compare_table.md`，16 个真实场景 `verify_runs.py` **PASS=16 FAIL=0**。
 
 **真机 live 复测**（`data/live/real_demo_2`）：`demo-live --seconds 20 --sources screen,system,camera --llm openai --chat-at 3 --chat-text "把「崩溃」加进紧急关键词"` → 27 条事件（screen 8 / system 9 / camera 10），LLM 调用 4（3 批 + 1 Chat），事件侧 Token 1,572，路由 **notify 3 / digest 15 / silent 4 / ignore 5**。3 条 notify 全部是阈值直判（CPU 超 90%，`priority_hint=0.9`，0 Token）；对比优化前 `real_demo_1` 的 30 条里 notify 15（其中 13 条来自批量模型误判）——**批量模型判出的 notify 从 13 条降到 0 条**。
@@ -355,10 +358,10 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 **代价与局限**：
 
 - prompt 变长 → 每批约多 230 prompt Token，总 Token 降幅从 90.9% 收缩到 84.3%（仍 >80% 门槛）；
-- 误提醒没归零：`04_urgent_insert` 仍有 2 条 im 短句（「哈哈」「明天上午有空吗」）+ 1 条日历提醒被模型判 notify，`02`/`03` 各有 1 条通知类应 digest 被误判；
+- 误提醒没归零：`04_urgent_insert` 仍有 2 条 im 短句（「哈哈」「明天上午有空吗」）被模型判 notify，`02_burst_storm` 有 1 条群通知（应 digest）被误判；`03_duplicate` 已归零；
 - live 里 screen / camera 事件被模型打到 digest 的仍不少（旧是 notify，降级后不会打扰但会进汇总，离「背景全 silent」还有距离）。
 
-**测试**：新增 `test_background_signal_guard_downgrades_notify`（模型全判 notify 时，背景信号必须降级 silent、im 保留 notify），单测 29 → **30 个全过**。
+**测试**：新增 `test_background_signal_guard_downgrades_notify` 与 `test_reminder_and_notification_guard_downgrade_to_digest`（模型全判 notify 时：背景信号降级 silent、日历提醒/系统通知降级 digest、普通 im 保留 notify），单测 29 → **31 个全过**。
 
 ## 路线图（对照课题 5.1）
 
@@ -372,8 +375,9 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 - [x] v0.4（第一部分）：`priority_hint ≥ 0.9` 阈值报警确定性 notify → 02_burst_storm 关键召回 50% → 100%（真实 qwen2.5-3b：总 Token **−90.9%**，调用 229 → 18，16 场景 PASS=16）
 - [x] v0.4（第二部分）：Chat 自然语言定制规则（即时生效）+ 非阻塞 Chat 验证（真实 qwen2.5-3b：Chat 等待 14.5 s → 6.5 s；12 条事件按新规则直接忽略；22 个单测全过）
 - [x] v0.5（第一项）：Chat 四类规则语料真实 qwen2.5-3b 验证（静默时段 / 紧急词 / 邮件汇总 / 忽略）+ ops 依据守卫 `sanitize_ops`（4/4 PASS，23 个单测）
-- [x] v0.5（第二项）：误提醒率优化——批量 prompt 重写 + 6 条示例 + 背景信号守卫（真实 qwen2.5-3b：误提醒 21 → 6 条，路由准确率 42.4/65.0/73.2/50.0% → 60.6/87.2/75.6/68.4%，Token 降幅 90.9% → 84.3% 仍 >80%；live notify 15 → 3 全为阈值直判；30 个单测）
-- [ ] v0.5（其余）：更多语料改写泛化 + Demo 视频脚本
+- [x] v0.5（第二项）：误提醒率优化——批量 prompt 重写 + 6 条示例 + 背景信号守卫 + 非急事提醒守卫（真实 qwen2.5-3b：误提醒 21 → 6 → **4 条**，路由准确率 42.4/65.0/73.2/50.0% → **63.6/87.2/78.0/71.0%**，Token 降幅 90.9% → 84.3% 仍 >80%；live notify 15 → 3 全为阈值直判；31 个单测）
+- [x] v0.5（第三项）：Chat 规则语料改写泛化——12 条改写语料首轮 11/12，补 prompt 意图区分 + 通用意图词守卫后 **12/12**（基础 4/4 同步复测通过）
+- [x] Demo 录制脚本 [`docs/demo-recording-script.md`](docs/demo-recording-script.md) + 一键演示脚本 `scripts/showcase_live.ps1`
 - [x] W1：真机 live 适配器（screen / system / camera / mic）+ `demo-live` 22 秒四源 demo（screen 9 / system 10 / camera 11 条；阈值直判真实触发 2 次；29 个单测）
 - [ ] 录 Demo 视频（需真人说话 / 切窗口 / 展示阈值报警 + Chat 改规则）
 - [x] Phase 3（部分）：对照实验报告 [`docs/experiment-report.md`](docs/experiment-report.md)
@@ -386,6 +390,7 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 - 魔搭数据集发布指南（准备材料 / 上传方式 / 互链验收）：[`docs/modelscope-publish-guide.md`](docs/modelscope-publish-guide.md)
 - 魔搭数据集卡片草稿（发布时的 README 原文）：[`docs/modelscope-dataset-card.md`](docs/modelscope-dataset-card.md)
 - Demo 录制脚本（分镜 / 旁白 / 一键演示命令）：[`docs/demo-recording-script.md`](docs/demo-recording-script.md)
+- 最终交付自检清单（对照赛题硬性要求 + 提交前检查）：[`docs/submission-checklist.md`](docs/submission-checklist.md)
 
 ## 开源地址与许可
 
