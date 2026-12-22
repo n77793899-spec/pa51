@@ -385,6 +385,7 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 - 事件 schema 与回放格式：[`docs/schema-and-replay.md`](docs/schema-and-replay.md)
 - 魔搭数据集发布指南（准备材料 / 上传方式 / 互链验收）：[`docs/modelscope-publish-guide.md`](docs/modelscope-publish-guide.md)
 - 魔搭数据集卡片草稿（发布时的 README 原文）：[`docs/modelscope-dataset-card.md`](docs/modelscope-dataset-card.md)
+- Demo 录制脚本（分镜 / 旁白 / 一键演示命令）：[`docs/demo-recording-script.md`](docs/demo-recording-script.md)
 
 ## 开源地址与许可
 
