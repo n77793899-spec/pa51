@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import sys
@@ -45,11 +46,14 @@ SUMMARY_GLOBS = [
     "data/runs/v04_*.summary.json",
 ]
 PRIVACY_PATTERNS = [
-    ("本机用户名", re.compile(r"本机用户名", re.I)),
     ("邮箱", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
     ("密钥样式", re.compile(r"sk-[A-Za-z0-9]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|ms-[A-Za-z0-9]{20,}")),
     ("C盘用户目录", re.compile(r"[Cc]:\\(Users|用户)\\", re.I)),
 ]
+# 当前系统用户名从环境变量读取，不写死在仓库里
+_local_user = os.environ.get("USERNAME") or os.environ.get("USER") or ""
+if _local_user:
+    PRIVACY_PATTERNS.append(("本机用户名", re.compile(re.escape(_local_user), re.I)))
 
 
 def main() -> int:

@@ -44,7 +44,7 @@ git status --short                                 # 期望: 干净（或只有�
 人工检查：
 
 - [ ] README 里的数字（Token 7,936 / −84.3% / 准确率 79.5% / 误提醒 4 / 31 tests）与 `data/runs/*.summary.json` 一致；
-- [ ] 没有个人信息、密钥、`C:\Users\...`、`本机用户名` 进入任何提交（`scripts/build_modelscope_dataset.py` 有自动扫描；手动 `git log --all --format='%ae'` 确认 noreply 邮箱）；
+- [ ] 没有个人信息、密钥、`C:\Users\...`、本机用户名（Windows 登录名）进入任何提交（`scripts/build_modelscope_dataset.py` 会自动按当前系统用户名扫描；手动 `git log --all --format='%ae'` 确认 noreply 邮箱）；
 - [ ] 没有提交 `*.sqlite`、`*.wav`、`__pycache__`、`dist/`（`.gitignore` 已覆盖）；
 - [ ] GitHub main 已推送且 CI 无关（本地测试通过即可）。
 
