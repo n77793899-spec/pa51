@@ -1,0 +1,20 @@
+== Chat 定制 + 非阻塞验证（llm=openai，并发=1，场景=02_burst_storm）==
+Chat 内容: 「以后群里带「图片」「表情」的消息直接忽略」
+
+[1] 优先级抢占（Chat priority=20，急事=10，批量=1）
+  Chat: total=8521 ms（wait=6506 + call=2014） priority=20 | 回复: 好的，…（已生效：im 含[图片,表情] → 忽略）
+  调用优先级序列: [1, 20, 1, 1, 1]  （1=批量，20=Chat）
+  已生效规则: ['im 含[图片,表情] → 忽略']
+  事件侧 Token: 1107 | 决策分布: {'batch': 76, 'rule': 30, 'dedupe': 9, 'threshold': 2}
+
+[2] 对照组 FIFO（Chat 与批量同为 priority=1）
+  Chat: total=16601 ms（wait=14515 + call=2086） priority=1 | 回复: 好的，…（已生效：im 含[图片,表情] → 忽略）
+  调用优先级序列: [1, 1, 1, 1, 1]
+
+[3] 规则即时生效（第 39 条事件后同步等 Chat 返回再继续喂事件）
+  Chat: total=8774 ms（wait=6763 + call=2011） priority=20 | 回复: 好的，…（已生效：im 含[图片,表情] → 忽略）
+  已生效规则: ['im 含[图片,表情] → 忽略']
+  Chat 后走新规则直接忽略的「图片/表情」事件数: 12
+  决策分布: {'batch': 64, 'rule': 42, 'dedupe': 9, 'threshold': 2} | 事件侧 Token: 1026
+
+结果已写入: D:\Projects\pa51\data\runs\chat_demo_openai.json

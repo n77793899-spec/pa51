@@ -1,0 +1,37 @@
+== 真机 live Demo（llm=openai，22 秒，并发 1）==
+数据源事件数: {'screen': 9, 'system': 10, 'camera': 11} | 源错误: 无
+事件总数: 30 | LLM 调用: 5 | 事件侧 Token: 1189
+决策分布: {'batch': 28, 'threshold': 2} | 路由分布: {'notify': 15, 'digest': 8, 'ignore': 4, 'silent': 3}
+Chat: 好的，…（已生效：紧急词追加: 崩溃） | wait=6ms call=7689ms prio=20
+事件明细:
+  [16:40:28] screen/screen_caption → notify (batch) 批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率
+  [16:40:28] system/telemetry → digest (batch) 批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率
+  [16:40:29] camera/frame_summary → notify (batch) 批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率
+  [16:40:30] system/telemetry → digest (batch) 批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率
+  [16:40:31] screen/screen_caption → ignore (batch) 批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率
+  [16:40:31] camera/frame_summary → notify (batch) 批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率
+  [16:40:33] system/telemetry → notify (batch) 批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率
+  [16:40:33] screen/screen_caption → ignore (batch) 批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率
+  [16:40:33] camera/frame_summary → notify (batch) 批量#2: 多条系统信息，无紧急或风险事件
+  [16:40:35] system/telemetry → notify (batch) 批量#2: 多条系统信息，无紧急或风险事件
+  [16:40:35] camera/frame_summary → silent (batch) 批量#2: 多条系统信息，无紧急或风险事件
+  [16:40:36] screen/screen_caption → digest (batch) 批量#2: 多条系统信息，无紧急或风险事件
+  [16:40:37] system/telemetry → notify (batch) 批量#2: 多条系统信息，无紧急或风险事件
+  [16:40:37] camera/frame_summary → silent (batch) 批量#2: 多条系统信息，无紧急或风险事件
+  [16:40:38] screen/screen_caption → silent (batch) 批量#2: 多条系统信息，无紧急或风险事件
+  [16:40:39] system/telemetry → notify (batch) 批量#2: 多条系统信息，无紧急或风险事件
+  [16:40:39] camera/frame_summary → notify (batch) 批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要
+  [16:40:41] screen/screen_caption → ignore (batch) 批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要
+  [16:40:41] camera/frame_summary → notify (batch) 批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要
+  [16:40:41] system/telemetry → digest (batch) 批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要
+  [16:40:43] camera/frame_summary → notify (batch) 批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要
+  [16:40:43] screen/screen_caption → ignore (batch) 批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要
+  [16:40:44] system/threshold_alert → notify (threshold) 阈值直判: priority_hint=0.90≥0.9
+  [16:40:45] camera/frame_summary → notify (batch) 批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要
+  [16:40:46] system/telemetry → notify (batch) 批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要
+  [16:40:46] screen/screen_caption → digest (batch) 批量#4: 4条截图和画面摘要，无紧急或风险事件
+  [16:40:47] camera/frame_summary → digest (batch) 批量#4: 4条截图和画面摘要，无紧急或风险事件
+  [16:40:48] system/threshold_alert → notify (threshold) 阈值直判: priority_hint=0.90≥0.9
+  [16:40:49] screen/screen_caption → digest (batch) 批量#4: 4条截图和画面摘要，无紧急或风险事件
+  [16:40:49] camera/frame_summary → digest (batch) 批量#4: 4条截图和画面摘要，无紧急或风险事件
+结果目录: D:\Projects\pa51\data\live\real_demo_1

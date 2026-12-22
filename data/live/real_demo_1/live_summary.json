@@ -1,0 +1,343 @@
+{
+  "llm": "openai",
+  "seconds": 22.0,
+  "sources": [
+    "screen",
+    "system",
+    "camera",
+    "mic"
+  ],
+  "source_event_counts": {
+    "screen": 9,
+    "system": 10,
+    "camera": 11
+  },
+  "source_errors": {},
+  "events": 30,
+  "gateway_calls": 5,
+  "event_tokens": 1189,
+  "decided_by": {
+    "batch": 28,
+    "threshold": 2
+  },
+  "routes": {
+    "notify": 15,
+    "digest": 8,
+    "ignore": 4,
+    "silent": 3
+  },
+  "chats": [
+    {
+      "text": "好的，…（已生效：紧急词追加: 崩溃）",
+      "ops_applied": [
+        "紧急词追加: 崩溃"
+      ],
+      "wait_ms": 6.47,
+      "call_ms": 7689.15,
+      "priority": 20
+    }
+  ],
+  "run_dir": "D:\\Projects\\pa51\\data\\live\\real_demo_1",
+  "outcomes": [
+    {
+      "ts": "2026-12-22T16:40:28+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 10751.27,
+      "call_ms": 5829.57,
+      "reason": "批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率"
+    },
+    {
+      "ts": "2026-12-22T16:40:28+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 10679.0,
+      "call_ms": 5829.57,
+      "reason": "批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率"
+    },
+    {
+      "ts": "2026-12-22T16:40:29+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 9625.35,
+      "call_ms": 5829.57,
+      "reason": "批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率"
+    },
+    {
+      "ts": "2026-12-22T16:40:30+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 8476.84,
+      "call_ms": 5829.57,
+      "reason": "批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率"
+    },
+    {
+      "ts": "2026-12-22T16:40:31+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "ignore",
+      "decided_by": "batch",
+      "wait_ms": 8196.54,
+      "call_ms": 5829.57,
+      "reason": "批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率"
+    },
+    {
+      "ts": "2026-12-22T16:40:31+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 7623.26,
+      "call_ms": 5829.57,
+      "reason": "批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率"
+    },
+    {
+      "ts": "2026-12-22T16:40:33+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 6275.38,
+      "call_ms": 5829.57,
+      "reason": "批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率"
+    },
+    {
+      "ts": "2026-12-22T16:40:33+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "ignore",
+      "decided_by": "batch",
+      "wait_ms": 5655.65,
+      "call_ms": 5829.57,
+      "reason": "批量#1: 多条屏幕截图及摄像头摘要，CPU和内存使用率"
+    },
+    {
+      "ts": "2026-12-22T16:40:33+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 11451.49,
+      "call_ms": 4590.78,
+      "reason": "批量#2: 多条系统信息，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:35+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 9903.54,
+      "call_ms": 4590.78,
+      "reason": "批量#2: 多条系统信息，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:35+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "silent",
+      "decided_by": "batch",
+      "wait_ms": 9449.54,
+      "call_ms": 4590.78,
+      "reason": "批量#2: 多条系统信息，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:36+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 8910.95,
+      "call_ms": 4590.78,
+      "reason": "批量#2: 多条系统信息，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:37+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 7700.99,
+      "call_ms": 4590.78,
+      "reason": "批量#2: 多条系统信息，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:37+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "silent",
+      "decided_by": "batch",
+      "wait_ms": 7447.46,
+      "call_ms": 4590.78,
+      "reason": "批量#2: 多条系统信息，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:38+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "silent",
+      "decided_by": "batch",
+      "wait_ms": 6333.93,
+      "call_ms": 4590.78,
+      "reason": "批量#2: 多条系统信息，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:39+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 5498.02,
+      "call_ms": 4590.78,
+      "reason": "批量#2: 多条系统信息，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:39+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 10036.51,
+      "call_ms": 5674.96,
+      "reason": "批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要"
+    },
+    {
+      "ts": "2026-12-22T16:40:41+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "ignore",
+      "decided_by": "batch",
+      "wait_ms": 8358.67,
+      "call_ms": 5674.96,
+      "reason": "批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要"
+    },
+    {
+      "ts": "2026-12-22T16:40:41+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 8033.92,
+      "call_ms": 5674.96,
+      "reason": "批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要"
+    },
+    {
+      "ts": "2026-12-22T16:40:41+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 7886.9,
+      "call_ms": 5674.96,
+      "reason": "批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要"
+    },
+    {
+      "ts": "2026-12-22T16:40:43+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 6030.98,
+      "call_ms": 5674.96,
+      "reason": "批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要"
+    },
+    {
+      "ts": "2026-12-22T16:40:43+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "ignore",
+      "decided_by": "batch",
+      "wait_ms": 5768.46,
+      "call_ms": 5674.96,
+      "reason": "批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要"
+    },
+    {
+      "ts": "2026-12-22T16:40:44+08:00",
+      "source": "system",
+      "kind": "threshold_alert",
+      "route": "notify",
+      "decided_by": "threshold",
+      "wait_ms": 0.0,
+      "call_ms": 0.0,
+      "reason": "阈值直判: priority_hint=0.90≥0.9"
+    },
+    {
+      "ts": "2026-12-22T16:40:45+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 4029.01,
+      "call_ms": 5674.96,
+      "reason": "批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要"
+    },
+    {
+      "ts": "2026-12-22T16:40:46+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "notify",
+      "decided_by": "batch",
+      "wait_ms": 3480.94,
+      "call_ms": 5674.96,
+      "reason": "批量#3: 8条事件中4条为系统性能和电量状态，其余为摄像头和屏幕截图摘要"
+    },
+    {
+      "ts": "2026-12-22T16:40:46+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 8884.07,
+      "call_ms": 3735.88,
+      "reason": "批量#4: 4条截图和画面摘要，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:47+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 7701.58,
+      "call_ms": 3735.88,
+      "reason": "批量#4: 4条截图和画面摘要，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:48+08:00",
+      "source": "system",
+      "kind": "threshold_alert",
+      "route": "notify",
+      "decided_by": "threshold",
+      "wait_ms": 0.0,
+      "call_ms": 0.0,
+      "reason": "阈值直判: priority_hint=0.90≥0.9"
+    },
+    {
+      "ts": "2026-12-22T16:40:49+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 6298.16,
+      "call_ms": 3735.88,
+      "reason": "批量#4: 4条截图和画面摘要，无紧急或风险事件"
+    },
+    {
+      "ts": "2026-12-22T16:40:49+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 5698.54,
+      "call_ms": 3735.88,
+      "reason": "批量#4: 4条截图和画面摘要，无紧急或风险事件"
+    }
+  ]
+}

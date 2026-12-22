@@ -1,0 +1,9 @@
+[project]
+name = "pa51"
+version = "0.1.0"
+description = "事件驱动 Personal Agent 骨架（魔搭 AI 公开赛 2027 · 课题 5.1）"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.setuptools]
+packages = ["pa51", "pa51.adapters", "pa51.llm"]

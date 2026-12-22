@@ -1,0 +1,10 @@
+{
+  "quiet_hours": {"start": "23:00", "end": "07:00"},
+  "urgent_keywords": ["紧急", "报警", "宕机", "线上事故", "马上", "立刻", "磁盘", "起火", "超时"],
+  "ignore": [
+    {"sources": ["im"], "contains": ["广告", "优惠券", "拼单", "秒杀", "砍一刀"], "route": "ignore"},
+    {"sources": ["mail"], "contains": ["Newsletter", "周报订阅", "退订"], "route": "ignore"}
+  ],
+  "digest": [],
+  "digest_every_min": 120
+}

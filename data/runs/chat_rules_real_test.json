@@ -1,0 +1,256 @@
+{
+  "model": "qwen2.5-3b:latest",
+  "results": [
+    {
+      "name": "quiet_hours",
+      "label": "静默时段",
+      "utterance": "晚上 22:00 到早上 8:00 设成静默时段，别打扰我",
+      "expect_ops": [
+        "set_quiet_hours"
+      ],
+      "raw_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "22:00",
+          "end": "08:00"
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "22:00",
+          "end": "08:00"
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"set_quiet_hours\",\"start\":\"22:00\",\"end\":\"08:00\"}]}",
+      "reply_text": "好的，…（已生效：静默时段: 22:00–08:00）",
+      "ops_applied": [
+        "静默时段: 22:00–08:00"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "quiet_hours=22:00–08:00",
+          "ok": true,
+          "detail": "{'start': '22:00', 'end': '08:00'}"
+        },
+        {
+          "name": "23:30 普通消息 → silent",
+          "ok": true,
+          "detail": "silent"
+        },
+        {
+          "name": "07:30 普通消息 → silent",
+          "ok": true,
+          "detail": "silent"
+        },
+        {
+          "name": "10:00 普通消息 → 不拦截",
+          "ok": true,
+          "detail": "None"
+        },
+        {
+          "name": "23:30 报警（紧急）→ 不静默",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 2657.83,
+      "wait_ms": 7.14,
+      "prompt_tokens": 346,
+      "completion_tokens": 34
+    },
+    {
+      "name": "urgent_keywords",
+      "label": "紧急词",
+      "utterance": "把「崩溃」加进紧急关键词，这种事立刻提醒我",
+      "expect_ops": [
+        "add_urgent_keywords"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_urgent_keywords",
+          "keywords": [
+            "崩溃"
+          ]
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_urgent_keywords",
+          "keywords": [
+            "崩溃"
+          ]
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_urgent_keywords\",\"keywords\":[\"崩溃\"]}]}",
+      "reply_text": "好的，…（已生效：紧急词追加: 崩溃）",
+      "ops_applied": [
+        "紧急词追加: 崩溃"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "「崩溃」进入 urgent_keywords（原配置里没有）",
+          "ok": true,
+          "detail": "['紧急', '报警', '宕机', '线上事故', '马上', '立刻', '磁盘', '起火', '超时', '崩溃']"
+        },
+        {
+          "name": "is_urgent(支付服务崩溃了)=True",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "深夜「崩溃」不被静默",
+          "ok": true,
+          "detail": "None"
+        },
+        {
+          "name": "对照句 is_urgent=False",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 1806.76,
+      "wait_ms": 0.58,
+      "prompt_tokens": 336,
+      "completion_tokens": 22
+    },
+    {
+      "name": "mail_digest",
+      "label": "邮件汇总",
+      "utterance": "邮件先别提醒我，都放到汇总里",
+      "expect_ops": [
+        "add_digest"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_digest",
+          "sources": [
+            "mail"
+          ],
+          "contains": []
+        },
+        {
+          "op": "set_quiet_hours",
+          "start": "22:00",
+          "end": "08:00"
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_digest",
+          "sources": [
+            "mail"
+          ],
+          "contains": []
+        }
+      ],
+      "dropped_ops": [
+        {
+          "op": "set_quiet_hours",
+          "start": "22:00",
+          "end": "08:00"
+        }
+      ],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_digest\",\"sources\":[\"mail\"],\"contains\":[]},{\"op\":\"set_quiet_hours\",\"start\":\"22:00\",\"end\":\"08:00\"}]}",
+      "reply_text": "好的，…（已生效：mail 全部 → 改为汇总）（已丢弃无依据操作：set_quiet_hours）",
+      "ops_applied": [
+        "mail 全部 → 改为汇总"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "digest_rules 含 mail 来源",
+          "ok": true,
+          "detail": "[{'sources': ['mail'], 'contains': []}]"
+        },
+        {
+          "name": "邮件事件 → digest",
+          "ok": true,
+          "detail": "digest"
+        },
+        {
+          "name": "同内容 im 事件不受影响",
+          "ok": true,
+          "detail": "None"
+        },
+        {
+          "name": "quiet_hours 未被误改（仍 23:00–07:00）",
+          "ok": true,
+          "detail": "{'start': '23:00', 'end': '07:00'}"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 3524.64,
+      "wait_ms": 0.57,
+      "prompt_tokens": 332,
+      "completion_tokens": 47
+    },
+    {
+      "name": "ignore",
+      "label": "群消息忽略（复测）",
+      "utterance": "以后群里带「图片」「表情」的消息直接忽略",
+      "expect_ops": [
+        "add_ignore"
+      ],
+      "raw_ops": [
+        {
+          "op": "add_ignore",
+          "sources": [
+            "im"
+          ],
+          "contains": [
+            "图片",
+            "表情"
+          ]
+        }
+      ],
+      "parsed_ops": [
+        {
+          "op": "add_ignore",
+          "sources": [
+            "im"
+          ],
+          "contains": [
+            "图片",
+            "表情"
+          ]
+        }
+      ],
+      "dropped_ops": [],
+      "raw": "{\"reply\":\"好的，…\",\"ops\":[{\"op\":\"add_ignore\",\"sources\":[\"im\"],\"contains\":[\"图片\",\"表情\"]}]}",
+      "reply_text": "好的，…（已生效：im 含[图片,表情] → 忽略）",
+      "ops_applied": [
+        "im 含[图片,表情] → 忽略"
+      ],
+      "ops_ok": true,
+      "checks": [
+        {
+          "name": "im「图片」→ ignore",
+          "ok": true,
+          "detail": "ignore"
+        },
+        {
+          "name": "im「[表情]」→ ignore",
+          "ok": true,
+          "detail": "ignore"
+        },
+        {
+          "name": "对照 im 文本不命中",
+          "ok": true,
+          "detail": "None"
+        }
+      ],
+      "case_pass": true,
+      "latency_ms": 2023.92,
+      "wait_ms": 0.61,
+      "prompt_tokens": 333,
+      "completion_tokens": 26
+    }
+  ]
+}

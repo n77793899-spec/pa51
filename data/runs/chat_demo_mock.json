@@ -1,0 +1,93 @@
+{
+  "chat_text": "以后群里带「图片」「表情」的消息直接忽略",
+  "llm": "mock",
+  "nonblocking_priority": {
+    "order_log": [
+      1,
+      20,
+      1,
+      1,
+      1
+    ],
+    "gateway_calls": 5,
+    "event_tokens": 620,
+    "decided_by": {
+      "batch": 76,
+      "rule": 30,
+      "dedupe": 9,
+      "threshold": 2
+    },
+    "rule_hits_after_chat": 0,
+    "chat": {
+      "text": "好的，已按你说的调整。（已生效：im 含[图片,表情] → 忽略）",
+      "ops_applied": [
+        "im 含[图片,表情] → 忽略"
+      ],
+      "priority": 20,
+      "wait_ms": 116.76,
+      "call_ms": 120.18,
+      "total_ms": 236.93,
+      "tokens": 270,
+      "ok": true
+    }
+  },
+  "nonblocking_fifo": {
+    "order_log": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "gateway_calls": 5,
+    "event_tokens": 620,
+    "decided_by": {
+      "batch": 76,
+      "rule": 30,
+      "dedupe": 9,
+      "threshold": 2
+    },
+    "rule_hits_after_chat": 0,
+    "chat": {
+      "text": "好的，已按你说的调整。（已生效：im 含[图片,表情] → 忽略）",
+      "ops_applied": [
+        "im 含[图片,表情] → 忽略"
+      ],
+      "priority": 1,
+      "wait_ms": 359.56,
+      "call_ms": 120.5,
+      "total_ms": 480.07,
+      "tokens": 270,
+      "ok": true
+    }
+  },
+  "immediate_effect": {
+    "order_log": [
+      1,
+      20,
+      1,
+      1
+    ],
+    "gateway_calls": 4,
+    "event_tokens": 548,
+    "decided_by": {
+      "batch": 64,
+      "rule": 42,
+      "dedupe": 9,
+      "threshold": 2
+    },
+    "rule_hits_after_chat": 12,
+    "chat": {
+      "text": "好的，已按你说的调整。（已生效：im 含[图片,表情] → 忽略）",
+      "ops_applied": [
+        "im 含[图片,表情] → 忽略"
+      ],
+      "priority": 20,
+      "wait_ms": 121.29,
+      "call_ms": 120.69,
+      "total_ms": 241.98,
+      "tokens": 270,
+      "ok": true
+    }
+  }
+}
