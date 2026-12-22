@@ -1,6 +1,8 @@
 # PA-51 · 事件驱动 Personal Agent 骨架
 
 > GitHub：[n77793899-spec/pa51](https://github.com/n77793899-spec/pa51) · 许可：MIT（见 [LICENSE](LICENSE)）
+>
+> [![Open in ModelScope](https://img.shields.io/badge/Open%20in-ModelScope-624aff?logo=modelscope&logoColor=white)](https://modelscope.cn/datasets/w1234561huu/pa51-benchmark)
 
 魔搭 AI 公开赛 2027（AI Hackathon Tour 2027）· 方向五 Personal Agent · **课题 5.1**
 「低并发模型下的事件驱动 Personal Agent 框架与高频信号处理」
@@ -398,7 +400,8 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 - [x] W1：真机 live 适配器（screen / system / camera / mic）+ `demo-live` 22 秒四源 demo（screen 9 / system 10 / camera 11 条；阈值直判真实触发 2 次；29 个单测）
 - [ ] 录 Demo 视频（需真人说话 / 切窗口 / 展示阈值报警 + Chat 改规则）
 - [x] Phase 3（部分）：对照实验报告 [`docs/experiment-report.md`](docs/experiment-report.md)
-- [ ] Phase 3（其余）：Demo 视频、双平台开源
+- [x] 双平台开源互链：GitHub 仓库 + 魔搭数据集 <https://modelscope.cn/datasets/w1234561huu/pa51-benchmark>（README 挂 `Open in ModelScope` 徽章）
+- [ ] Phase 3（其余）：Demo 视频
 
 ## 文档
 
@@ -413,4 +416,4 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 
 - GitHub：<https://github.com/n77793899-spec/pa51>
 - 许可：MIT，见 [`LICENSE`](LICENSE)；欢迎 Issue / PR 复现或改进。
-- 魔搭社区：待发布（发布材料已备好，见 `docs/modelscope-publish-guide.md`；发布后在此补链接）。
+- 魔搭社区数据集：[`w1234561huu/pa51-benchmark`](https://modelscope.cn/datasets/w1234561huu/pa51-benchmark)（4 个子集、33 个文件、约 157 KB；README 顶部已挂 `Open in ModelScope` 徽章）。

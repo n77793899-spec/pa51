@@ -2,6 +2,8 @@
 
 目标：把 PA-51 的 229 条回放评测基准发布到魔搭社区 Datasets，并在 GitHub 与魔搭之间互相挂链接，满足课题 5.1「同步开源到魔搭社区与 GitHub 并互附链接」的要求。
 
+> **状态（2026-12-22）：已完成发布** → <https://modelscope.cn/datasets/w1234561huu/pa51-benchmark>（4 个子集、33 个文件、约 157 KB；GitHub README 已挂 `Open in ModelScope` 徽章）。以下步骤保留作复现/更新参考。
+
 ## 0. 发布材料（已备好）
 
 发布目录由脚本从仓库既有文件组装，不手改数字：

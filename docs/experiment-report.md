@@ -28,7 +28,7 @@
 | 支持标准回放流复现 | `data/replay/01~04_*.jsonl`（合成回放流，带 gold 标注） |
 | 回放评测基准 | 本报告 §3（数据集 + 指标口径 + 核对脚本 `scripts/verify_runs.py`） |
 | 对比实验（Token 降 80%+、低并发） | 本报告 §5、§6（B0 → v0.2 → v0.3 → v0.4 → v0.5） |
-| 双平台开源并互链 | GitHub 已发布（见文首）；魔搭社区同步待发布 |
+| 双平台开源并互链 | GitHub 已发布（见文首）；魔搭数据集已发布：<https://modelscope.cn/datasets/w1234561huu/pa51-benchmark>（4 子集 / 33 文件，含 7B 对照结果），两侧互链 |
 
 ---
 
@@ -413,7 +413,7 @@ $env:PA51_WHISPER_DIR = "D:\Cache\faster-whisper"   # mic 转写模型缓存，�
 **后续工作：**
 
 - 补录真人说话的 mic 实录，录 2–3 分钟 Demo 视频（四源 live + 阈值直判 + Chat 改规则）；
-- 魔搭社区同步发布并与 GitHub 互链；
+- 魔搭社区数据集已发布（<https://modelscope.cn/datasets/w1234561huu/pa51-benchmark>）并与 GitHub 互链；
 - 继续压缩 im 短句的残余误提醒、扩充 Chat 语料的改写泛化测试、补 7B 模型的对照组。
 
 ---
