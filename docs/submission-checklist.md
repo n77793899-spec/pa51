@@ -15,7 +15,7 @@
 | 6 | 回放评测基准 | ✅ | `docs/experiment-report.md` §3（数据集 + 指标口径 + 核对脚本）；魔搭数据集 <https://modelscope.cn/datasets/w1234561huu/pa51-benchmark>（4 个 configs / 229 条） |
 | 7 | 对比实验：低并发（concurrency=1）+ Token 降 80%+ | ✅ | 真实 `qwen2.5-3b:latest`：50,445 → **7,936 Token（−84.3%）**、调用 229 → 18、关键召回 100%、准确率 19.2% → 79.5%、误提醒 59 → 4 条；跨模型对照 `qwen2.5-7b:latest`：8,150 Token（−83.8%）、准确率 86.5%、误提醒 1 条（延迟约 1.6—3 倍）；`data/runs/compare_b0_vs_v02_v03_v04.md`、`data/runs/compare_3b_vs_7b.md` |
 | 8 | 结果可核对 / 防作弊 | ✅ | `python scripts/verify_runs.py --only real` → **PASS=16 FAIL=0**；`python -m unittest discover -s tests` → **31 OK**；真实数据 `data/runs/`，Mock 旧结果单独归档 `data/runs_mock_backup/` |
-| 9 | Demo 演示视频 | 🟡 | 录制脚本 `docs/demo-recording-script.md` + 一键脚本 `scripts/showcase_live.ps1` 已备；待录（需真人说话） |
+| 9 | Demo 演示视频 | ✅（口播版） | `docs/assets/pa51-demo.mp4`（4:22，1280×720，5.2 MB）：由 `scripts/make_demo_video.py` 生成——幻灯片 + Windows 中文配音，数字与终端片段取自真实运行结果；真人录屏版可选替换（脚本 `docs/demo-recording-script.md` + `scripts/showcase_live.ps1`） |
 | 10 | 设计文档 / 实验报告 | ✅ | `docs/experiment-report.md`（评测基准/消融/Chat/live/误提醒优化/误差分析/复现） |
 | 11 | 魔搭 ↔ GitHub 双向互链 | ✅ | 魔搭卡片内已写 GitHub 仓库、实验报告、schema 链接；GitHub README 已挂 `Open in ModelScope` 徽章并链到数据集页 |
 
@@ -27,7 +27,7 @@
 | **组队** | 2—3 人（含你）；队友分工记录留档 |
 | **Mentor** | 把 `D:\WebData\竞赛备赛\魔搭5.1-开题Proposal.md` 发给 Mentor 确认 |
 | ~~魔搭数据集上传~~ | ✅ 已完成（2026-12-22）：<https://modelscope.cn/datasets/w1234561huu/pa51-benchmark>，33 文件全部上传，GitHub 侧徽章已同步 |
-| **录 Demo 视频** | 按 `docs/demo-recording-script.md` 录 2.5—3 分钟（真人说一句含「崩溃」的话、切窗口、挥手）；产出 `docs/assets/pa51-demo.mp4` 或视频链接 |
+| ~~录 Demo 视频~~ | ✅ 口播版已生成：`docs/assets/pa51-demo.mp4`（`scripts/make_demo_video.py`，4:22，幻灯片 + 配音）；可选：按 `docs/demo-recording-script.md` 录真人版替换 |
 | **GitHub 隐私设置** | Settings → Emails 勾选 Keep my email addresses private（一次设置长期有效） |
 
 ## 三、提交前质量自检（每次发版/最终交付前跑一遍）
@@ -58,5 +58,5 @@ git status --short                                 # 期望: 干净（或只有�
 | 误提醒残余 3 条（+1 口径） | 2 条 im 短句（「哈哈」「明天上午有空吗」）、1 条群通知 | 可接受；不影响关键召回 100% |
 | 基准是合成数据 | `pa51/synth.py` 规则生成 + gold 标注 | 已在报告 §10 写明；live 为真机行为对照（无 gold） |
 | 模型覆盖 | 已做 qwen2.5-3b / 7b 两个规模的同版本对照（7B：8,150 Token、准确率 86.5%、误提醒 1 条、延迟 1.6—3 倍） | 未测云端更大模型 / API 模型 / GPU 推理（报告 §10 已写明） |
-| Demo 视频 / 答辩 | 视频未录；决赛 3 月下旬现场答辩 | 用户偏好线上评审；如进决赛再准备答辩材料 |
+| Demo 视频 / 答辩 | 口播版视频已完成（`docs/assets/pa51-demo.mp4`，4:22）；真人录屏版可选；决赛 3 月下旬现场答辩 | 用户偏好线上评审；如进决赛再准备答辩材料 |
 | 魔搭社区其他板块 | 创空间 / Notebook 未做 | 指南列为加分项，非硬性；时间够再评估 |

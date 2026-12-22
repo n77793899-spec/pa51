@@ -2,7 +2,7 @@
 
 > GitHub：[n77793899-spec/pa51](https://github.com/n77793899-spec/pa51) · 许可：MIT（见 [LICENSE](LICENSE)）
 >
-> [![Open in ModelScope](https://img.shields.io/badge/Open%20in-ModelScope-624aff?logo=modelscope&logoColor=white)](https://modelscope.cn/datasets/w1234561huu/pa51-benchmark)
+> [![Open in ModelScope](https://img.shields.io/badge/Open%20in-ModelScope-624aff?logo=modelscope&logoColor=white)](https://modelscope.cn/datasets/w1234561huu/pa51-benchmark) · ▶ **Demo 视频（口播版）**：[`docs/assets/pa51-demo.mp4`](docs/assets/pa51-demo.mp4)（4:22，脚本生成：幻灯片 + 中文配音，数据取自真实运行结果）
 
 魔搭 AI 公开赛 2027（AI Hackathon Tour 2027）· 方向五 Personal Agent · **课题 5.1**
 「低并发模型下的事件驱动 Personal Agent 框架与高频信号处理」
@@ -398,10 +398,11 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 - [x] 跨模型对照：qwen2.5-7b vs 3B 同版本四场景（调用 18 不变、关键召回 100%、准确率 79.5% → 86.5%、误提醒 4 → 1 条、Token 7,936 → 8,150；7B 运行 PASS=4）
 - [x] Demo 录制脚本 [`docs/demo-recording-script.md`](docs/demo-recording-script.md) + 一键演示脚本 `scripts/showcase_live.ps1`
 - [x] W1：真机 live 适配器（screen / system / camera / mic）+ `demo-live` 22 秒四源 demo（screen 9 / system 10 / camera 11 条；阈值直判真实触发 2 次；29 个单测）
-- [ ] 录 Demo 视频（需真人说话 / 切窗口 / 展示阈值报警 + Chat 改规则）
+- [x] Demo 演示视频（口播版）：[`docs/assets/pa51-demo.mp4`](docs/assets/pa51-demo.mp4)（4:22，由 `scripts/make_demo_video.py` 生成：幻灯片 + Windows 中文配音，数字与终端片段取自真实运行结果）
+- [ ] 真人录屏版 Demo / 真人说话补录 mic（可选；`docs/demo-recording-script.md` 已备）
 - [x] Phase 3（部分）：对照实验报告 [`docs/experiment-report.md`](docs/experiment-report.md)
 - [x] 双平台开源互链：GitHub 仓库 + 魔搭数据集 <https://modelscope.cn/datasets/w1234561huu/pa51-benchmark>（README 挂 `Open in ModelScope` 徽章）
-- [ ] Phase 3（其余）：Demo 视频
+- [ ] Phase 3（其余）：真人录屏版 Demo（可选替换口播版）
 
 ## 文档
 
@@ -410,6 +411,7 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 - 魔搭数据集发布指南（准备材料 / 上传方式 / 互链验收）：[`docs/modelscope-publish-guide.md`](docs/modelscope-publish-guide.md)
 - 魔搭数据集卡片草稿（发布时的 README 原文）：[`docs/modelscope-dataset-card.md`](docs/modelscope-dataset-card.md)
 - Demo 录制脚本（分镜 / 旁白 / 一键演示命令）：[`docs/demo-recording-script.md`](docs/demo-recording-script.md)
+- Demo 视频（口播版）：[`docs/assets/pa51-demo.mp4`](docs/assets/pa51-demo.mp4)（生成脚本 `scripts/make_demo_video.py`）
 - 最终交付自检清单（对照赛题硬性要求 + 提交前检查）：[`docs/submission-checklist.md`](docs/submission-checklist.md)
 
 ## 开源地址与许可
