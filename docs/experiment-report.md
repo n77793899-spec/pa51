@@ -36,7 +36,7 @@
 
 | 项 | 配置 |
 |---|---|
-| 模型 | Ollama `qwen2.5-3b:latest`（本地，无 GPU 加速，100% CPU 推理） |
+| 模型 | 主实验：Ollama `qwen2.5-3b:latest`；跨模型对照：`qwen2.5-7b:latest`（均本地、无 GPU 加速、100% CPU 推理，见 §5.6） |
 | 推理服务 | Ollama 0.40.3，OpenAI 兼容接口 `http://127.0.0.1:11434/v1` |
 | 并发 | `concurrency = 1`（网关峰值并发 1，对应课题「低并发」约束） |
 | 采样 | `temperature = 0`，`max_tokens = 160`（单判）/ `200`（批量） |
@@ -82,7 +82,7 @@
 
 ### 3.3 核对与复现
 
-- `python scripts/verify_runs.py --only real`：逐场景核对 `summary.json` ↔ `events.jsonl`（行数、Token 求和、decided_by 计数、路由分布、parse_failures、模型名），并强制检查「规则/去重/阈值直判行必须 0 Token」。当前 **16 个真实运行 PASS=16 FAIL=0**。
+- `python scripts/verify_runs.py --only real`：逐场景核对 `summary.json` ↔ `events.jsonl`（行数、Token 求和、decided_by 计数、路由分布、parse_failures、模型名），并强制检查「规则/去重/阈值直判行必须 0 Token」。当前 **16 个真实运行 PASS=16 FAIL=0**；7B 对照的 4 个运行另用 `--dir data/runs_7b` 核对 **PASS=4 FAIL=0**。
 - `python -m unittest discover -s tests`：**31 个单元测试全过**（含 Mock 流程、阈值直判免疫、背景信号守卫、非急事提醒守卫、live 适配器、Chat ops 守卫）。
 - 所有回放数字均为真实 `qwen2.5-3b` 输出；Mock 时期旧结果归档在 `data/runs_mock_backup/`。
 
@@ -162,6 +162,23 @@
 2. **压缩不能牺牲关键事件**：v0.3 曾因为 3B 模型把阈值报警降级成 digest 导致 `02_burst_storm` 关键召回只有 50%；v0.4 增加 `priority_hint ≥ 0.9` 确定性 notify 后，召回恢复 100%，且阈值告警不再消耗任何 Token 与等待时间。
 3. **小模型的「路由能力」是主要瓶颈**：B0 的准确率只有 19.2%（模型倾向把所有东西判 digest/notify）；即便有规则和攒批，准确率也只有 59.0%；v0.5 通过 prompt 重写 + 示例 + 两层确定性守卫把准确率拉到 79.5%、误提醒从 21 条降到 4 条。
 4. **准确率提升的代价是 Token**：v0.5 的 prompt 每批多约 230 prompt Token，使总 Token 从 4,588 升到 7,936（降幅从 90.9% 收缩到 84.3%），仍高于 80% 门槛——这是自觉的「用 Token 换质量」权衡。
+5. **框架与模型大小无关**：同版本换 `qwen2.5-7b:latest` 后调用数相同（18）、Token 几乎相同（8,150）、关键召回 100%，准确率升到 86.5%、误提醒降到 1 条（0.5%），代价是 CPU 延迟约 1.6—3 倍（见 §5.6）。
+
+### 5.6 跨模型对照：qwen2.5-7b:latest（同版本 v0.4/v0.5 最终）
+
+在完全相同的四场景、同一份 `config/rules.json`、`concurrency=1`、v0.5 代码与 prompt 下，只把模型换成 `qwen2.5-7b:latest` 重跑一遍（`data/runs_7b/`，18 次 LLM 调用，约 6 分钟 CPU 时间）：
+
+| 场景 | 3B 准确率 | 7B 准确率 | 3B 误提醒率 | 7B 误提醒率 | 3B Token | 7B Token | 3B 等待 p95 ms | 7B 等待 p95 ms |
+|---|---|---|---|---|---|---|---|---|
+| 01_daily_low | 63.6% | **84.9%** | 3.2% | 3.2% | 3,012 | 3,074 | 26,713 | 54,379 |
+| 02_burst_storm | 87.2% | **90.6%** | 0.9% | 0.0% | 1,955 | 2,000 | 7,926 | 22,200 |
+| 03_duplicate | 78.0% | **87.8%** | 0.0% | 0.0% | 892 | 918 | 3,523 | 10,886 |
+| 04_urgent_insert | 71.0% | **73.7%** | 5.6% | 0.0% | 2,077 | 2,158 | 13,648 | 42,079 |
+| **合计（229 条）** | 79.5% | **86.5%** | 1.8%（4 条） | **0.5%（1 条）** | 7,936 | 8,150 | — | — |
+
+- **结论**：同版本框架在 7B 上同样成立——LLM 调用同为 18 次、关键召回同为 100%、Token 只多 2.7%（8,150 vs 7,936，对 B0 50,445 仍是 **−83.8%**）；路由准确率 +7.0 个百分点（79.5% → 86.5%），误提醒 4 → **1 条**（且那 1 条是同口径差异的 01「紧急，下午的演示提前到 13:30」，真正误判为 0）。
+- **代价是延迟**：CPU 上 7B 单次推理约慢 1.6—3 倍（等待 p95：daily 26.7 s → 54.4 s，burst 7.9 s → 22.2 s，dup 3.5 s → 10.9 s，urgent 13.6 s → 42.1 s）。说明 3B 是低配算力下的可用下限，7B / 更强模型属于质量档，框架可按算力切换模型而不改代码。
+- 核对：`python scripts/verify_runs.py --dir data/runs_7b --only real` → **PASS=4 FAIL=0**；对照表见 `data/runs/compare_3b_vs_7b.md`（由 `scripts/cross_model_compare.py` 生成）。
 
 ---
 
@@ -344,7 +361,7 @@ live 只落盘**文字摘要**（窗口标题 + 尺寸/亮度/变化%，或摄�
 
 1. **基准数据是合成场景**（`synth.py` 规则生成 + gold 标注），不是真实标注语料；真实分布可能不同。live 数据来自本机真实采集，但无 gold 标注，只能做行为对比。
 2. **模型能力有限**：3B 模型对 im 短句（「哈哈」「明天上午有空吗」）仍会误判 notify；prompt 变长换来准确率，Token 降幅从 90.9% 收缩到 84.3%。
-3. **只测了 qwen2.5-3b 一个模型**；换更大模型（如 7B）可能降低误提醒，但会拉高单次调用时间，本报告未做该对照实验。
+3. **跨模型**：已补 `qwen2.5-3b` vs `qwen2.5-7b` 同版本对照（§5.6：7B 准确率 86.5%、误提醒 1 条，延迟约 1.6—3 倍）；未测云端更大模型 / API 模型 / GPU 推理，延迟绝对值会随硬件变化。
 4. **mic 真机实录未完成**：目前只验证了转写通路（TTS wav），四源同场的真人语音实录待补录。
 5. live 中 screen/camera 事件仍会进 digest，未达到「背景信号全部 silent」的理想状态。
 
@@ -370,7 +387,8 @@ $env:PA51_WHISPER_DIR = "D:\Cache\faster-whisper"   # mic 转写模型缓存，�
 | v0.3 | `python -m pa51.cli run-v03 --all --llm openai --concurrency 1` | `data/runs/v03_*` |
 | v0.4 / v0.5 最终 | `python -m pa51.cli run-v04 --all --llm openai --concurrency 1` | `data/runs/v04_*` |
 | 对比表 | `python -m pa51.cli compare`；`python scripts/real_compare_table.py` | `compare_b0_vs_v02_v03_v04.md`、`real_compare_table.md` |
-| 一致性核对 | `python scripts/verify_runs.py --only real` | 16 行 OK / FAIL 清单（当前 PASS=16） |
+| 一致性核对 | `python scripts/verify_runs.py --only real`（7B 对照加 `--dir data/runs_7b`） | 16 行 OK / FAIL 清单（当前 PASS=16；7B PASS=4） |
+| 7B 跨模型对照 | `$env:PA51_LLM_MODEL="qwen2.5-7b:latest"` 后 `run-v04 --all --llm openai --concurrency 1 --out data/runs_7b`；`python scripts/cross_model_compare.py` | `data/runs_7b/*`、`data/runs/compare_3b_vs_7b.md` |
 | Chat 非阻塞 | `python -m pa51.cli demo-chat --llm openai` | `data/runs/chat_demo_openai.json` |
 | Chat 四类规则 | `python scripts/chat_rules_real_test.py` | `data/runs/chat_rules_real_test.json` |
 | Chat 语料改写泛化 | `python scripts/chat_rules_generalization.py` | `data/runs/chat_rules_generalization.json` |
@@ -390,6 +408,7 @@ $env:PA51_WHISPER_DIR = "D:\Cache\faster-whisper"   # mic 转写模型缓存，�
 1. 在 `concurrency=1` 的本地小模型约束下，事件驱动路线（确定性过滤 → 攒批 + 增量上下文 → 阈值直判 → 批量判定）可以把总 Token 较逐条基线压低 **84.3%**、调用次数压低 **92.1%**，同时关键事件召回保持 **100%**、路由准确率从 19.2% 提到 79.5%、误提醒从 59 条压到 4 条。
 2. 「确定性机制兜底 + LLM 只做模糊判断」是小模型可靠性的关键：阈值直判、背景信号守卫与非急事提醒守卫都是确定性规则，正是它们把 3B 的典型错误（降级关键报警、误提醒背景信号、把日历提醒/系统通知判成 notify）挡在外面。
 3. Chat 自然语言改规则可以做到**不阻塞事件流**（优先级调度让 Chat 等待从 14.5 s 降到 6.5 s）且**立即生效**（12 条事件零调用忽略）；小模型的幻觉 ops 由依据守卫兜底；四类规则在 12 条改写语料上 12/12 通过（补了意图区分 prompt 与通用意图词守卫）。
+4. **跨模型稳健**：同一套代码、prompt 与规则，换 `qwen2.5-7b` 后调用数（18）与关键召回（100%）不变、Token 只多 2.7%，准确率 79.5% → 86.5%、误提醒 4 → 1 条；代价是 CPU 延迟约 1.6—3 倍。框架可按算力在 3B（低配下限）与 7B（质量档）之间切换。
 
 **后续工作：**
 
@@ -407,6 +426,9 @@ $env:PA51_WHISPER_DIR = "D:\Cache\faster-whisper"   # mic 转写模型缓存，�
 | `data/runs/{b0,v02,v03,v04}_*.summary.json` / `.events.jsonl` | 各版本逐场景汇总与逐条明细（真实 qwen2.5-3b） |
 | `data/runs/real_compare_table.md` | 16 行逐场景 Token / 调用 / 降幅 / 核对结果 |
 | `data/runs/compare_b0_vs_v02_v03_v04.md` | 四版本完整对比表 |
+| `data/runs/compare_3b_vs_7b.md` | 跨模型对照表（3B vs 7B，同版本 v0.5） |
+| `data/runs_7b/` | qwen2.5-7b 的四场景 `summary.json` / `events.jsonl` |
+| `scripts/cross_model_compare.py` | 生成 3B vs 7B 对照表 |
 | `data/runs/chat_demo_{mock,openai}.json` | Chat 非阻塞 / 效果验证的三模式结果 |
 | `data/runs/chat_rules_real_test.json` | Chat 四类规则语料真实测试（含原始 ops 与检查项） |
 | `data/runs/chat_rules_generalization.json` | Chat 四类规则 12 条改写语料泛化测试（最终 12/12） |

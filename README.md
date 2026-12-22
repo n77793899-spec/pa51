@@ -7,7 +7,7 @@
 
 > 目标（赛题原话的工程版）：让本地低并发（concurrency=1~2）模型接管多源异步高频信号——该提醒的不漏、不该打扰的不吵、聊天永不阻塞、Token 比“来一条直接调模型”降 80%+。
 
-当前进度：**v0.5** —— 事件 schema、回放 JSONL 格式、5 个适配器接口、合成回放数据、B0 基线；v0.2 的 EventStore 去重 + RuleSet 预过滤；v0.3 的聚合攒批 + 增量上下文 + 批量路由判定 + 急事插队；v0.4 的阈值报警确定性 notify（`priority_hint ≥ 0.9` 直接 notify）+ Chat 自然语言定制规则（即时生效、非阻塞）；**v0.5 的误提醒优化**（批量 prompt 重写 + 6 条示例 + 背景信号守卫 + 非急事提醒守卫）。真实 Ollama `qwen2.5-3b:latest` 实测：总 Token 较 B0 降 **84.3%**（50,445 → 7,936），调用 229 → 18，关键召回全部 100%，路由准确率 63.6% / 87.2% / 78.0% / 71.0%，误提醒率 3.2% / 0.9% / 0.0% / 5.6%，16 个场景 `verify_runs.py` 全部 PASS；**W1：真机 live 适配器**（screen / system / camera / mic 四路 live 可用，真实 22 s 四源 demo + 优化后 20 s 复测）；Mock 时期的旧结果归档在 `data/runs_mock_backup/`。
+当前进度：**v0.5** —— 事件 schema、回放 JSONL 格式、5 个适配器接口、合成回放数据、B0 基线；v0.2 的 EventStore 去重 + RuleSet 预过滤；v0.3 的聚合攒批 + 增量上下文 + 批量路由判定 + 急事插队；v0.4 的阈值报警确定性 notify（`priority_hint ≥ 0.9` 直接 notify）+ Chat 自然语言定制规则（即时生效、非阻塞）；**v0.5 的误提醒优化**（批量 prompt 重写 + 6 条示例 + 背景信号守卫 + 非急事提醒守卫）。真实 Ollama `qwen2.5-3b:latest` 实测：总 Token 较 B0 降 **84.3%**（50,445 → 7,936），调用 229 → 18，关键召回全部 100%，路由准确率 63.6% / 87.2% / 78.0% / 71.0%，误提醒率 3.2% / 0.9% / 0.0% / 5.6%，16 个场景 `verify_runs.py` 全部 PASS；**跨模型对照**（同版本 qwen2.5-7b：18 次调用 / 8,150 Token / 准确率 86.5% / 误提醒 1 条）；**W1：真机 live 适配器**（screen / system / camera / mic 四路 live 可用，真实 22 s 四源 demo + 优化后 20 s 复测）；Mock 时期的旧结果归档在 `data/runs_mock_backup/`。
 
 ## 目录结构
 
@@ -363,6 +363,22 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 
 **测试**：新增 `test_background_signal_guard_downgrades_notify` 与 `test_reminder_and_notification_guard_downgrade_to_digest`（模型全判 notify 时：背景信号降级 silent、日历提醒/系统通知降级 digest、普通 im 保留 notify），单测 29 → **31 个全过**。
 
+### 跨模型对照：qwen2.5-7b:latest（同版本、同规则、并发 1）
+
+只把模型从 3B 换成 7B 重跑四场景（`data/runs_7b/`，18 次调用，约 6 分钟 CPU）：
+
+| 场景 | 3B → 7B 准确率 | 3B → 7B 误提醒率 | 3B → 7B Token | 3B → 7B 等待 p95 ms |
+|---|---|---|---|---|
+| 01_daily_low | 63.6% → **84.9%** | 3.2% → 3.2% | 3,012 → 3,074 | 26,713 → 54,379 |
+| 02_burst_storm | 87.2% → **90.6%** | 0.9% → 0.0% | 1,955 → 2,000 | 7,926 → 22,200 |
+| 03_duplicate | 78.0% → **87.8%** | 0.0% → 0.0% | 892 → 918 | 3,523 → 10,886 |
+| 04_urgent_insert | 71.0% → **73.7%** | 5.6% → 0.0% | 2,077 → 2,158 | 13,648 → 42,079 |
+| **合计** | 79.5% → **86.5%** | 1.8%（4 条）→ **0.5%（1 条）** | 7,936 → 8,150（对 B0 −83.8%） | — |
+
+- 调用数同为 18、关键召回同为 100%；7B 的 1 条「误提醒」是同口径差异的「紧急，下午的演示提前到 13:30」，真正误判为 0；
+- 代价是 CPU 延迟约 1.6—3 倍：3B 是低配算力下的可用下限，7B 是质量档，框架换模型不需要改代码；
+- 核对：`python scripts/verify_runs.py --dir data/runs_7b --only real` → **PASS=4 FAIL=0**；对照表 `data/runs/compare_3b_vs_7b.md`（`scripts/cross_model_compare.py` 生成）。
+
 ## 路线图（对照课题 5.1）
 
 - [x] 事件 schema + 校验
@@ -377,6 +393,7 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 - [x] v0.5（第一项）：Chat 四类规则语料真实 qwen2.5-3b 验证（静默时段 / 紧急词 / 邮件汇总 / 忽略）+ ops 依据守卫 `sanitize_ops`（4/4 PASS，23 个单测）
 - [x] v0.5（第二项）：误提醒率优化——批量 prompt 重写 + 6 条示例 + 背景信号守卫 + 非急事提醒守卫（真实 qwen2.5-3b：误提醒 21 → 6 → **4 条**，路由准确率 42.4/65.0/73.2/50.0% → **63.6/87.2/78.0/71.0%**，Token 降幅 90.9% → 84.3% 仍 >80%；live notify 15 → 3 全为阈值直判；31 个单测）
 - [x] v0.5（第三项）：Chat 规则语料改写泛化——12 条改写语料首轮 11/12，补 prompt 意图区分 + 通用意图词守卫后 **12/12**（基础 4/4 同步复测通过）
+- [x] 跨模型对照：qwen2.5-7b vs 3B 同版本四场景（调用 18 不变、关键召回 100%、准确率 79.5% → 86.5%、误提醒 4 → 1 条、Token 7,936 → 8,150；7B 运行 PASS=4）
 - [x] Demo 录制脚本 [`docs/demo-recording-script.md`](docs/demo-recording-script.md) + 一键演示脚本 `scripts/showcase_live.ps1`
 - [x] W1：真机 live 适配器（screen / system / camera / mic）+ `demo-live` 22 秒四源 demo（screen 9 / system 10 / camera 11 条；阈值直判真实触发 2 次；29 个单测）
 - [ ] 录 Demo 视频（需真人说话 / 切窗口 / 展示阈值报警 + Chat 改规则）

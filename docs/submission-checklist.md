@@ -13,7 +13,7 @@
 | 4 | ≥3 模态可运行 Demo（≥1 **外部硬件信号** + ≥1 **设备本机信号**） | ✅（mic 实录待补） | `demo-live`：screen / system（本机）+ camera / mic（外部硬件，`faster-whisper` 转写已验证，TTS wav 通路通过）；真人说话录 mic 待补录（录制脚本 §3） |
 | 5 | 支持标准回放流复现 | ✅ | `data/replay/01~04_*.jsonl`（229 条，带 `meta.gold`）+ `python -m pa51.cli gen-replay`；`docs/schema-and-replay.md` |
 | 6 | 回放评测基准 | ✅（魔搭数据集页待发） | `docs/experiment-report.md` §3（数据集 + 指标口径 + 核对脚本）；魔搭数据集卡片 `docs/modelscope-dataset-card.md` |
-| 7 | 对比实验：低并发（concurrency=1）+ Token 降 80%+ | ✅ | 真实 `qwen2.5-3b:latest`：50,445 → **7,936 Token（−84.3%）**、调用 229 → 18、关键召回 100%、准确率 19.2% → 79.5%、误提醒 59 → 4 条；`data/runs/compare_b0_vs_v02_v03_v04.md` |
+| 7 | 对比实验：低并发（concurrency=1）+ Token 降 80%+ | ✅ | 真实 `qwen2.5-3b:latest`：50,445 → **7,936 Token（−84.3%）**、调用 229 → 18、关键召回 100%、准确率 19.2% → 79.5%、误提醒 59 → 4 条；跨模型对照 `qwen2.5-7b:latest`：8,150 Token（−83.8%）、准确率 86.5%、误提醒 1 条（延迟约 1.6—3 倍）；`data/runs/compare_b0_vs_v02_v03_v04.md`、`data/runs/compare_3b_vs_7b.md` |
 | 8 | 结果可核对 / 防作弊 | ✅ | `python scripts/verify_runs.py --only real` → **PASS=16 FAIL=0**；`python -m unittest discover -s tests` → **31 OK**；真实数据 `data/runs/`，Mock 旧结果单独归档 `data/runs_mock_backup/` |
 | 9 | Demo 演示视频 | 🟡 | 录制脚本 `docs/demo-recording-script.md` + 一键脚本 `scripts/showcase_live.ps1` 已备；待录（需真人说话） |
 | 10 | 设计文档 / 实验报告 | ✅ | `docs/experiment-report.md`（评测基准/消融/Chat/live/误提醒优化/误差分析/复现） |
@@ -36,6 +36,7 @@
 cd D:\Projects\pa51
 python -m unittest discover -s tests              # 期望: Ran 31 tests ... OK
 python scripts\verify_runs.py --only real          # 期望: PASS=16 FAIL=0
+python scripts\verify_runs.py --dir data\runs_7b --only real   # 期望: PASS=4 FAIL=0（7B 对照）
 python scripts\build_modelscope_dataset.py        # 期望: 隐私扫描: 通过，生成 28 文件
 python scripts\analyze_false_notify.py             # 看当前误提醒分布
 git status --short                                 # 期望: 干净（或只有预期改动）
@@ -56,6 +57,6 @@ git status --short                                 # 期望: 干净（或只有�
 | 魔搭数据集未发布 | 材料已备，只差上传 | 截止前上传即可；先建 `pa51-benchmark` 再批量传 |
 | 误提醒残余 3 条（+1 口径） | 2 条 im 短句（「哈哈」「明天上午有空吗」）、1 条群通知 | 可接受；不影响关键召回 100% |
 | 基准是合成数据 | `pa51/synth.py` 规则生成 + gold 标注 | 已在报告 §10 写明；live 为真机行为对照（无 gold） |
-| 单一模型 | 仅 qwen2.5-3b:latest | 报告 §10 写明未做 7B 对照；有余力再补 |
+| 模型覆盖 | 已做 qwen2.5-3b / 7b 两个规模的同版本对照（7B：8,150 Token、准确率 86.5%、误提醒 1 条、延迟 1.6—3 倍） | 未测云端更大模型 / API 模型 / GPU 推理（报告 §10 已写明） |
 | Demo 视频 / 答辩 | 视频未录；决赛 3 月下旬现场答辩 | 用户偏好线上评审；如进决赛再准备答辩材料 |
 | 魔搭社区其他板块 | 创空间 / Notebook 未做 | 指南列为加分项，非硬性；时间够再评估 |

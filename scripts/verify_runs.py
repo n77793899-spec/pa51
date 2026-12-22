@@ -16,7 +16,17 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNS = ROOT / "data" / "runs"
+
+
+def _arg(name: str, default: str) -> str:
+    if name in sys.argv:
+        i = sys.argv.index(name)
+        if i + 1 < len(sys.argv):
+            return sys.argv[i + 1]
+    return default
+
+
+RUNS = Path(_arg("--dir", str(ROOT / "data" / "runs")))
 ONLY_REAL = "--only" in sys.argv and "real" in sys.argv
 
 

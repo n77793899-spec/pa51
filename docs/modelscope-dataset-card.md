@@ -60,7 +60,9 @@ pa51-benchmark/
 └── results/
     ├── compare_b0_vs_v02_v03_v04.md  四版本对比表
     ├── real_compare_table.md         逐场景 Token/调用/降幅
+    ├── compare_3b_vs_7b.md           跨模型对照表（3B vs 7B）
     ├── summaries/                    16 个真实运行的 summary.json（4 版本 × 4 场景）
+    ├── summaries_7b/                 4 个 7B 对照 summary.json
     ├── chat_rules_real_test.json     Chat 自然语言规则解析测试
     ├── chat_rules_generalization.json Chat 规则 12 条改写语料泛化测试
     └── batch_prompt_ab1.json         批量 prompt A/B 实验
@@ -139,6 +141,8 @@ print(ds[0])
 | v0.2（去重 + 规则预过滤） | 159 | 34,842 | −30.9% | 40.6% | 100% | 19 |
 | v0.3（攒批 + 增量上下文 + 批量判定 + 急事插队） | 23 | 5,670 | −88.8% | 59.0% | 85.7% | 19 |
 | **v0.4 / v0.5 最终**（+ 阈值直判 + 误提醒优化） | **18** | **7,936** | **−84.3%** | **79.5%** | **100%** | **4** |
+
+跨模型对照（同版本 `qwen2.5-7b:latest`，见 `results/compare_3b_vs_7b.md`）：18 次调用 / 8,150 Token（较 B0 −83.8%）/ 路由准确率 86.5% / 关键召回 100% / 误提醒 1 条（0.5%）；代价是 CPU 延迟约 1.6—3 倍。
 
 ## 来源、脱敏与许可
 

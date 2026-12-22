@@ -14,12 +14,15 @@ venv/
 
 # 回放去重存储目录（由 data/replay/*.jsonl 重放生成，可重算）
 data/runs/*_store/
+data/runs_*/*_store/
 data/exp/batch_prompt/store/
 
 # 临时探针音频 / 早期 mock 短测
 data/live/*.wav
 data/live/20261222_163854/
 data/live/_showcase_test/
+data/runs_7b_probe/
+data/runs_7b_probe.log
 
 # 魔搭数据集发布目录（由 scripts/build_modelscope_dataset.py 生成，可重算）
 dist/

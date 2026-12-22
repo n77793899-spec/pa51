@@ -35,6 +35,7 @@ FILES: list[tuple[str, str]] = [
     ("schemas/schema-and-replay.md", "docs/schema-and-replay.md"),
     ("results/compare_b0_vs_v02_v03_v04.md", "data/runs/compare_b0_vs_v02_v03_v04.md"),
     ("results/real_compare_table.md", "data/runs/real_compare_table.md"),
+    ("results/compare_3b_vs_7b.md", "data/runs/compare_3b_vs_7b.md"),
     ("results/chat_rules_real_test.json", "data/runs/chat_rules_real_test.json"),
     ("results/chat_rules_generalization.json", "data/runs/chat_rules_generalization.json"),
     ("results/batch_prompt_ab1.json", "data/exp/batch_prompt/ab1.json"),
@@ -65,6 +66,8 @@ def main() -> int:
     for pattern in SUMMARY_GLOBS:
         for p in sorted(ROOT.glob(pattern)):
             planned.append((f"results/summaries/{p.name}", str(p.relative_to(ROOT)).replace("\\", "/")))
+    for p in sorted(ROOT.glob("data/runs_7b/v04_*.summary.json")):
+        planned.append((f"results/summaries_7b/{p.name}", str(p.relative_to(ROOT)).replace("\\", "/")))
 
     missing = [src for _, src in planned if not (ROOT / src).exists()]
     if missing:
