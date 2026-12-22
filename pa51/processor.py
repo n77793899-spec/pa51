@@ -25,6 +25,9 @@ ROUTE_URGENCY = {"notify": 0.85, "digest": 0.35, "silent": 0.15, "ignore": 0.05}
 URGENT_PRIORITY = 10
 BATCH_PRIORITY = 1
 DEFAULT_DETERMINISTIC_HINT = 0.9
+# 环境背景信号：屏幕截图 / 摄像头摘要 / 普通遥测。它们没有优先级语义，
+# 只有阈值告警（priority_hint≥0.9）或急事（priority_hint≥0.8/命中紧急词）才配 notify。
+BACKGROUND_KINDS = {"screen_caption", "frame_summary", "telemetry"}
 
 
 def _now_ms() -> float:
@@ -161,8 +164,13 @@ class StreamProcessor:
         cp, cr = divmod(res.completion_tokens, n)
         for i, ev in enumerate(batch, 1):
             queued, gr, gc = self.arrivals.get(ev.event_id, (0.0, "", False))
+            guard_hit = False
             if not dec.ok:
                 route = "silent"
+            elif i in dec.notify and ev.kind in BACKGROUND_KINDS:
+                # 背景信号守卫：能进批量说明它既没过阈值也不是急事，模型判 notify 不允许
+                route = "silent"
+                guard_hit = True
             elif i in dec.notify:
                 route = "notify"
             elif i in dec.digest:
@@ -171,9 +179,12 @@ class StreamProcessor:
                 route = "ignore"
             else:
                 route = "silent"
+            reason = (f"批量#{bn}: {dec.summary}" if dec.ok else dec.summary)
+            if guard_hit:
+                reason += "（背景信号守卫: notify→silent）"
             self._emit(
                 ev, queued, gr, gc, route=route, urgency=ROUTE_URGENCY.get(route, 0.15),
-                reason=(f"批量#{bn}: {dec.summary}" if dec.ok else dec.summary)[:60],
+                reason=reason[:80],
                 parse_ok=dec.ok, decided_by="batch", finished=finished,
                 wait=round(max(0.0, finished - queued - res.latency_ms), 2),
                 call=round(res.latency_ms, 2), prompt=pp + (1 if i <= pr else 0),

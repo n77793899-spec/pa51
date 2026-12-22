@@ -177,7 +177,7 @@ class MockChatClient:
         user = messages[-1].get("content", "") if messages else ""
         if "规则助手" in system:
             text = self._chat_decide(user)
-        elif "对这批事件分类" in system:
+        elif "对这批事件" in system:
             text = self._batch_decide(user)
         else:
             text = self._single_decide(user)

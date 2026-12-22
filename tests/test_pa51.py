@@ -376,6 +376,59 @@ class TestPipelineV04(unittest.TestCase):
         self.assertEqual(outcomes[0].decided_by, "threshold")
         self.assertEqual(gw.total_calls, 0)
 
+    def test_background_signal_guard_downgrades_notify(self):
+        """背景信号（屏幕/摄像头/普通遥测）在批量里被判 notify 也要降级 silent；im 正常保留。"""
+        from pa51.llm import ChatResult
+        from pa51.pipeline_v04 import run_pipeline_v04
+        from pa51.rules import RuleSet
+        from pa51.store import EventStore
+
+        class _NotifyAllBatchClient:
+            name = "bad"
+            model = "bad-model"
+
+            def complete(self, messages, *, max_tokens=160, temperature=0.0):
+                return ChatResult(
+                    text='{"notify":[1,2,3,4],"digest":[],"ignore":[],"summary":"全部提醒"}',
+                    prompt_tokens=10, completion_tokens=5, latency_ms=1.0, model="bad-model",
+                )
+
+        evs = [
+            _sample_event(source="im", kind="message", content="这个先这样吧",
+                          session_id="im:group:team", ts="2026-01-15T09:00:00+08:00"),
+            _sample_event(source="screen", kind="screen_caption", modality="image_caption",
+                          content="屏幕截图摘要：浏览器 - 文档页面", session_id="screen:local",
+                          ts="2026-01-15T09:00:30+08:00"),
+            _sample_event(source="camera", kind="frame_summary", modality="image_caption",
+                          content="摄像头画面摘要：工位前无人", session_id="camera:default",
+                          ts="2026-01-15T09:01:00+08:00"),
+            _sample_event(source="system", kind="telemetry", modality="metric",
+                          content="CPU 24% | 内存 48% | 电量 79%", session_id="system:local",
+                          ts="2026-01-15T09:01:30+08:00"),
+        ]
+        rules = RuleSet(quiet_hours={"start": "23:00", "end": "07:00"}, urgent_keywords=[])
+        with tempfile.TemporaryDirectory() as td:
+            replay = Path(td) / "bg.jsonl"
+            replay.write_text(
+                "\n".join(json.dumps(Event.from_dict(e).to_dict(), ensure_ascii=False) for e in evs) + "\n",
+                encoding="utf-8",
+            )
+            store = EventStore(Path(td) / "e.sqlite", Path(td) / "raw")
+            gw = LLMGateway(_NotifyAllBatchClient(), max_concurrency=1)
+
+            async def _go():
+                return await run_pipeline_v04(replay, gw, rules, store)
+
+            outcomes = asyncio.run(_go())
+            store.close()
+
+        by_source = {o.source: o for o in outcomes}
+        self.assertEqual(by_source["im"].route, "notify")
+        for src in ("screen", "camera", "system"):
+            self.assertEqual(by_source[src].route, "silent", src)
+            self.assertIn("背景信号守卫", by_source[src].reason)
+        self.assertEqual(gw.total_calls, 1)
+
 
 class TestChatRules(unittest.TestCase):
     def test_parse_and_apply_ops(self):

@@ -14,8 +14,18 @@ from dataclasses import dataclass, field
 from .schema import Event
 
 BATCH_SYSTEM_PROMPT = (
-    "你是 Personal Agent 的事件路由器。对这批事件分类："
-    "notify=立刻提醒(紧急/风险/找用户)；digest=进汇总；ignore=广告灌水；其余 silent。"
+    "你是 Personal Agent 的事件路由器。对这批事件逐条分类，拿不准就 silent："
+    "notify=正在发生的紧急/风险事件，需要用户立刻知道（事故报警、宕机/崩溃/故障、安全风险、钱财损失、紧急通知、会议马上开始）；"
+    "digest=不打断、可汇总（群公告/群通知、会议改期、审批/请假/待办提醒、客户询价、发票、订阅汇总、『帮我记一下/提醒我』类记录请求）；"
+    "ignore=广告/营销/优惠券/拼单/秒杀/退订；"
+    "silent=闲聊、表情、单字回复（收到/+1/哈哈哈）、普通系统遥测（CPU/内存/电量正常）、屏幕截图与摄像头画面摘要（除非出现明确风险）。"
+    "示例：\n"
+    "[1] im/msg 群通知：明天上午停水 → digest\n"
+    "[2] im/msg 哈哈哈哈 → silent\n"
+    "[3] sys/sys CPU 24% | 内存 48% → silent\n"
+    "[4] im/noti 阈值报警：电量 12% → notify\n"
+    "[5] mail/mail 【广告】双十一优惠券 → ignore\n"
+    "[6] mic/voice 提醒我下午 4 点提交周报 → digest\n"
     '只输出JSON：{"notify":[序号],"digest":[序号],"ignore":[序号],"summary":"≤40字"}'
 )
 

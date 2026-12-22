@@ -1,0 +1,152 @@
+{
+  "current": {
+    "per_scenario": {
+      "01_daily_low": {
+        "n": 29,
+        "acc": 0.3448,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.2759,
+        "false_notify_n": 8,
+        "parse_fail": 0,
+        "tokens": 8758
+      },
+      "02_burst_storm": {
+        "n": 76,
+        "acc": 0.4737,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.1316,
+        "false_notify_n": 10,
+        "parse_fail": 0,
+        "tokens": 26982
+      },
+      "03_duplicate": {
+        "n": 11,
+        "acc": 0.0909,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.1818,
+        "false_notify_n": 2,
+        "parse_fail": 0,
+        "tokens": 2522
+      },
+      "04_urgent_insert": {
+        "n": 35,
+        "acc": 0.2571,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.2286,
+        "false_notify_n": 8,
+        "parse_fail": 0,
+        "tokens": 13449
+      }
+    },
+    "overall": {
+      "n": 226,
+      "acc": 0.5796,
+      "critical_recall": 1.0,
+      "false_notify_rate": 0.1267,
+      "false_notify_n": 28,
+      "parse_fail": 0,
+      "tokens": 51711
+    },
+    "calls": 15
+  },
+  "p1": {
+    "per_scenario": {
+      "01_daily_low": {
+        "n": 29,
+        "acc": 0.3103,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.1724,
+        "false_notify_n": 5,
+        "parse_fail": 0,
+        "tokens": 12375
+      },
+      "02_burst_storm": {
+        "n": 76,
+        "acc": 0.4868,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.0921,
+        "false_notify_n": 7,
+        "parse_fail": 0,
+        "tokens": 35249
+      },
+      "03_duplicate": {
+        "n": 11,
+        "acc": 0.2727,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.1818,
+        "false_notify_n": 2,
+        "parse_fail": 0,
+        "tokens": 3953
+      },
+      "04_urgent_insert": {
+        "n": 35,
+        "acc": 0.3714,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.2571,
+        "false_notify_n": 9,
+        "parse_fail": 0,
+        "tokens": 18155
+      }
+    },
+    "overall": {
+      "n": 226,
+      "acc": 0.6062,
+      "critical_recall": 1.0,
+      "false_notify_rate": 0.1041,
+      "false_notify_n": 23,
+      "parse_fail": 0,
+      "tokens": 69732
+    },
+    "calls": 15
+  },
+  "p2": {
+    "per_scenario": {
+      "01_daily_low": {
+        "n": 29,
+        "acc": 0.3448,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.069,
+        "false_notify_n": 2,
+        "parse_fail": 0,
+        "tokens": 15105
+      },
+      "02_burst_storm": {
+        "n": 76,
+        "acc": 0.75,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.0526,
+        "false_notify_n": 4,
+        "parse_fail": 0,
+        "tokens": 41879
+      },
+      "03_duplicate": {
+        "n": 11,
+        "acc": 0.1818,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.0909,
+        "false_notify_n": 1,
+        "parse_fail": 0,
+        "tokens": 5123
+      },
+      "04_urgent_insert": {
+        "n": 35,
+        "acc": 0.6,
+        "critical_recall": 0.0,
+        "false_notify_rate": 0.0571,
+        "false_notify_n": 2,
+        "parse_fail": 0,
+        "tokens": 20804
+      }
+    },
+    "overall": {
+      "n": 226,
+      "acc": 0.7301,
+      "critical_recall": 1.0,
+      "false_notify_rate": 0.0407,
+      "false_notify_n": 9,
+      "parse_fail": 0,
+      "tokens": 82911
+    },
+    "calls": 15
+  }
+}

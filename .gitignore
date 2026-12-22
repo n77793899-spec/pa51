@@ -14,6 +14,7 @@ venv/
 
 # 回放去重存储目录（由 data/replay/*.jsonl 重放生成，可重算）
 data/runs/*_store/
+data/exp/batch_prompt/store/
 
 # 临时探针音频 / 早期 mock 短测
 data/live/*.wav

@@ -1,0 +1,34 @@
+== 真机 live Demo（llm=openai，20 秒，并发 1）==
+数据源事件数: {'screen': 8, 'system': 9, 'camera': 10} | 源错误: 无
+事件总数: 27 | LLM 调用: 4 | 事件侧 Token: 1572
+决策分布: {'batch': 24, 'threshold': 3} | 路由分布: {'digest': 15, 'silent': 4, 'notify': 3, 'ignore': 5}
+Chat: 好的，…（已生效：紧急词追加: 崩溃） | wait=7ms call=4797ms prio=20
+事件明细:
+  [16:59:10] screen/screen_caption → digest (batch) 批量#1: ≤40字
+  [16:59:10] system/telemetry → digest (batch) 批量#1: ≤40字
+  [16:59:11] camera/frame_summary → silent (batch) 批量#1: ≤40字
+  [16:59:13] system/telemetry → digest (batch) 批量#1: ≤40字
+  [16:59:13] screen/screen_caption → silent (batch) 批量#1: ≤40字
+  [16:59:13] camera/frame_summary → digest (batch) 批量#1: ≤40字
+  [16:59:15] system/telemetry → digest (batch) 批量#1: ≤40字
+  [16:59:15] screen/screen_caption → silent (batch) 批量#1: ≤40字
+  [16:59:15] camera/frame_summary → digest (batch) 批量#2: ≤40字
+  [16:59:17] system/threshold_alert → notify (threshold) 阈值直判: priority_hint=0.90≥0.9
+  [16:59:17] camera/frame_summary → digest (batch) 批量#2: ≤40字
+  [16:59:18] screen/screen_caption → digest (batch) 批量#2: ≤40字
+  [16:59:19] system/telemetry → digest (batch) 批量#2: ≤40字
+  [16:59:19] camera/frame_summary → digest (batch) 批量#2: ≤40字
+  [16:59:21] screen/screen_caption → digest (batch) 批量#2: ≤40字
+  [16:59:21] system/threshold_alert → notify (threshold) 阈值直判: priority_hint=0.90≥0.9
+  [16:59:22] camera/frame_summary → digest (batch) 批量#2: ≤40字
+  [16:59:23] screen/screen_caption → digest (batch) 批量#2: ≤40字
+  [16:59:24] camera/frame_summary → ignore (batch) 批量#3: ≤40字
+  [16:59:24] system/telemetry → digest (batch) 批量#3: ≤40字
+  [16:59:26] camera/frame_summary → ignore (batch) 批量#3: ≤40字
+  [16:59:26] screen/screen_caption → ignore (batch) 批量#3: ≤40字
+  [16:59:26] system/threshold_alert → notify (threshold) 阈值直判: priority_hint=0.90≥0.9
+  [16:59:28] camera/frame_summary → ignore (batch) 批量#3: ≤40字
+  [16:59:28] system/telemetry → digest (batch) 批量#3: ≤40字
+  [16:59:28] screen/screen_caption → ignore (batch) 批量#3: ≤40字
+  [16:59:30] camera/frame_summary → silent (batch) 批量#3: ≤40字
+结果目录: D:\Projects\pa51\data\live\real_demo_2

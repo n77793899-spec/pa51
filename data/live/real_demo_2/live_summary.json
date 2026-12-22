@@ -1,0 +1,312 @@
+{
+  "llm": "openai",
+  "seconds": 20.0,
+  "sources": [
+    "screen",
+    "system",
+    "camera"
+  ],
+  "source_event_counts": {
+    "screen": 8,
+    "system": 9,
+    "camera": 10
+  },
+  "source_errors": {},
+  "events": 27,
+  "gateway_calls": 4,
+  "event_tokens": 1572,
+  "decided_by": {
+    "batch": 24,
+    "threshold": 3
+  },
+  "routes": {
+    "digest": 15,
+    "silent": 4,
+    "notify": 3,
+    "ignore": 5
+  },
+  "chats": [
+    {
+      "text": "好的，…（已生效：紧急词追加: 崩溃）",
+      "ops_applied": [
+        "紧急词追加: 崩溃"
+      ],
+      "wait_ms": 7.45,
+      "call_ms": 4797.32,
+      "priority": 20
+    }
+  ],
+  "run_dir": "D:\\Projects\\pa51\\data\\live\\real_demo_2",
+  "outcomes": [
+    {
+      "ts": "2026-12-22T16:59:10+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 7843.07,
+      "call_ms": 3817.62,
+      "reason": "批量#1: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:10+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 7768.65,
+      "call_ms": 3817.62,
+      "reason": "批量#1: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:11+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "silent",
+      "decided_by": "batch",
+      "wait_ms": 6692.46,
+      "call_ms": 3817.62,
+      "reason": "批量#1: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:13+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 5553.24,
+      "call_ms": 3817.62,
+      "reason": "批量#1: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:13+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "silent",
+      "decided_by": "batch",
+      "wait_ms": 5307.13,
+      "call_ms": 3817.62,
+      "reason": "批量#1: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:13+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 4689.72,
+      "call_ms": 3817.62,
+      "reason": "批量#1: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:15+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 3350.24,
+      "call_ms": 3817.62,
+      "reason": "批量#1: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:15+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "silent",
+      "decided_by": "batch",
+      "wait_ms": 2751.64,
+      "call_ms": 3817.62,
+      "reason": "批量#1: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:15+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 7648.84,
+      "call_ms": 4065.52,
+      "reason": "批量#2: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:17+08:00",
+      "source": "system",
+      "kind": "threshold_alert",
+      "route": "notify",
+      "decided_by": "threshold",
+      "wait_ms": 0.0,
+      "call_ms": 0.0,
+      "reason": "阈值直判: priority_hint=0.90≥0.9"
+    },
+    {
+      "ts": "2026-12-22T16:59:17+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 5644.95,
+      "call_ms": 4065.52,
+      "reason": "批量#2: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:18+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 5120.37,
+      "call_ms": 4065.52,
+      "reason": "批量#2: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:19+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 3904.11,
+      "call_ms": 4065.52,
+      "reason": "批量#2: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:19+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 3640.97,
+      "call_ms": 4065.52,
+      "reason": "批量#2: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:21+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 2540.01,
+      "call_ms": 4065.52,
+      "reason": "批量#2: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:21+08:00",
+      "source": "system",
+      "kind": "threshold_alert",
+      "route": "notify",
+      "decided_by": "threshold",
+      "wait_ms": 0.0,
+      "call_ms": 0.0,
+      "reason": "阈值直判: priority_hint=0.90≥0.9"
+    },
+    {
+      "ts": "2026-12-22T16:59:22+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 1638.5,
+      "call_ms": 4065.52,
+      "reason": "批量#2: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:23+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 0.74,
+      "call_ms": 4065.52,
+      "reason": "批量#2: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:24+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "ignore",
+      "decided_by": "batch",
+      "wait_ms": 6008.18,
+      "call_ms": 4287.19,
+      "reason": "批量#3: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:24+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 5869.49,
+      "call_ms": 4287.19,
+      "reason": "批量#3: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:26+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "ignore",
+      "decided_by": "batch",
+      "wait_ms": 4004.31,
+      "call_ms": 4287.19,
+      "reason": "批量#3: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:26+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "ignore",
+      "decided_by": "batch",
+      "wait_ms": 3792.22,
+      "call_ms": 4287.19,
+      "reason": "批量#3: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:26+08:00",
+      "source": "system",
+      "kind": "threshold_alert",
+      "route": "notify",
+      "decided_by": "threshold",
+      "wait_ms": 0.0,
+      "call_ms": 0.0,
+      "reason": "阈值直判: priority_hint=0.90≥0.9"
+    },
+    {
+      "ts": "2026-12-22T16:59:28+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "ignore",
+      "decided_by": "batch",
+      "wait_ms": 2002.5,
+      "call_ms": 4287.19,
+      "reason": "批量#3: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:28+08:00",
+      "source": "system",
+      "kind": "telemetry",
+      "route": "digest",
+      "decided_by": "batch",
+      "wait_ms": 1410.1,
+      "call_ms": 4287.19,
+      "reason": "批量#3: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:28+08:00",
+      "source": "screen",
+      "kind": "screen_caption",
+      "route": "ignore",
+      "decided_by": "batch",
+      "wait_ms": 1254.56,
+      "call_ms": 4287.19,
+      "reason": "批量#3: ≤40字"
+    },
+    {
+      "ts": "2026-12-22T16:59:30+08:00",
+      "source": "camera",
+      "kind": "frame_summary",
+      "route": "silent",
+      "decided_by": "batch",
+      "wait_ms": 0.72,
+      "call_ms": 4287.19,
+      "reason": "批量#3: ≤40字"
+    }
+  ]
+}

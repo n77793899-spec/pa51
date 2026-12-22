@@ -1,0 +1,87 @@
+[01_daily_low] 批次=5（29 条） 确定性分流=4 条
+[02_burst_storm] 批次=4（76 条） 确定性分流=41 条
+[03_duplicate] 批次=2（11 条） 确定性分流=30 条
+[04_urgent_insert] 批次=4（35 条） 确定性分流=3 条
+
+== 变体 current == calls=15 overall={'n': 226, 'acc': 0.5796, 'critical_recall': 1.0, 'false_notify_rate': 0.1267, 'false_notify_n': 28, 'parse_fail': 0, 'tokens': 51711}
+   01_daily_low         batch事件= 29 acc= 34.5% 误提醒= 8 (27.6%) 解析失败=0
+   02_burst_storm       batch事件= 76 acc= 47.4% 误提醒=10 (13.2%) 解析失败=0
+   03_duplicate         batch事件= 11 acc=  9.1% 误提醒= 2 (18.2%) 解析失败=0
+   04_urgent_insert     batch事件= 35 acc= 25.7% 误提醒= 8 (22.9%) 解析失败=0
+   误提醒明细:
+     [01_daily_low] im/message gold=silent | 中午吃啥？有人一起点外卖吗
+     [01_daily_low] im/message gold=silent | 这周的卫生值日谁啊
+     [01_daily_low] im/message gold=digest | 下午的会改到 15:30 了，大家注意
+     [01_daily_low] im/message gold=silent | 有谁看到我的充电器了吗
+     [01_daily_low] camera/frame_summary gold=silent | 摄像头画面摘要：会议室出现 4 人，投影已开启
+     [01_daily_low] im/message gold=silent | 食堂今天排队好长
+     [01_daily_low] im/message gold=digest | 明天记得带电脑，别又忘了
+     [01_daily_low] mic/utterance gold=silent | 放首歌吧
+     [02_burst_storm] im/message gold=digest | 群通知：下午团建会议改到周五 16:00
+     [02_burst_storm] im/notification gold=digest | 系统提醒：你有 1 条待审批的请假流程
+     [02_burst_storm] im/message gold=digest | 群通知：下午团建会议改到周五 16:00
+     [02_burst_storm] im/message gold=silent | 收到
+     [02_burst_storm] im/message gold=silent | +1
+     [02_burst_storm] im/message gold=silent | 哈哈哈哈
+     [02_burst_storm] im/message gold=silent | 好的我来看看
+     [02_burst_storm] im/message gold=silent | 稍等两分钟
+     [02_burst_storm] im/message gold=silent | 刚才那个链接打不开
+     [02_burst_storm] im/message gold=digest | 群通知：下午团建会议改到周五 16:00
+     [03_duplicate] im/notification gold=digest | 系统提醒：你有 1 条待审批的请假流程
+     [03_duplicate] im/message gold=silent | 中午吃什么？
+     [04_urgent_insert] im/message gold=silent | 这个 bug 谁修的
+     [04_urgent_insert] camera/frame_summary gold=silent | 摄像头画面摘要：工位前无人
+     [04_urgent_insert] mic/utterance gold=digest | 提醒我下午 4 点提交周报
+     [04_urgent_insert] im/message gold=silent | 明天上午有空吗
+     [04_urgent_insert] screen/screen_caption gold=silent | 屏幕截图摘要：浏览器 - 文档第 6 节
+     [04_urgent_insert] im/message gold=silent | 这个需求改一下
+     [04_urgent_insert] camera/frame_summary gold=silent | 摄像头画面摘要：工位前无人
+     [04_urgent_insert] im/message gold=silent | 先这样吧
+
+== 变体 p1 == calls=15 overall={'n': 226, 'acc': 0.6062, 'critical_recall': 1.0, 'false_notify_rate': 0.1041, 'false_notify_n': 23, 'parse_fail': 0, 'tokens': 69732}
+   01_daily_low         batch事件= 29 acc= 31.0% 误提醒= 5 (17.2%) 解析失败=0
+   02_burst_storm       batch事件= 76 acc= 48.7% 误提醒= 7 ( 9.2%) 解析失败=0
+   03_duplicate         batch事件= 11 acc= 27.3% 误提醒= 2 (18.2%) 解析失败=0
+   04_urgent_insert     batch事件= 35 acc= 37.1% 误提醒= 9 (25.7%) 解析失败=0
+   误提醒明细:
+     [01_daily_low] im/message gold=silent | 中午吃啥？有人一起点外卖吗
+     [01_daily_low] im/message gold=silent | +1
+     [01_daily_low] mic/utterance gold=digest | 帮我记一下，下午要交实验报告
+     [01_daily_low] system/telemetry gold=silent | CPU 30% | 内存 51% | 电量 68%
+     [01_daily_low] camera/frame_summary gold=silent | 摄像头画面摘要：有人靠近工位
+     [02_burst_storm] im/message gold=silent | 好的我来看看
+     [02_burst_storm] im/message gold=silent | 稍等两分钟
+     [02_burst_storm] im/message gold=silent | 刚才那个链接打不开
+     [02_burst_storm] im/message gold=digest | 群通知：下午团建会议改到周五 16:00
+     [02_burst_storm] im/message gold=digest | 群通知：下午团建会议改到周五 16:00
+     [02_burst_storm] im/message gold=silent | 刚才那个链接打不开
+     [02_burst_storm] im/message gold=digest | 群通知：下午团建会议改到周五 16:00
+     [03_duplicate] im/message gold=silent | 中午吃什么？
+     [03_duplicate] system/telemetry gold=silent | CPU 30% | 内存 47% | 电量 74%
+     [04_urgent_insert] camera/frame_summary gold=silent | 摄像头画面摘要：工位前无人
+     [04_urgent_insert] im/message gold=silent | 这个 bug 谁修的
+     [04_urgent_insert] calendar/reminder gold=digest | 日历提醒：15:00 项目评审（会议室 302）
+     [04_urgent_insert] im/message gold=silent | 哈哈
+     [04_urgent_insert] im/message gold=silent | 午饭吃太撑了
+     [04_urgent_insert] mic/utterance gold=digest | 提醒我下午 4 点提交周报
+     [04_urgent_insert] im/message gold=silent | 明天上午有空吗
+     [04_urgent_insert] calendar/reminder gold=digest | 日历提醒：17:00 提交周报
+     [04_urgent_insert] screen/screen_caption gold=silent | 屏幕截图摘要：浏览器 - 文档第 6 节
+
+== 变体 p2 == calls=15 overall={'n': 226, 'acc': 0.7301, 'critical_recall': 1.0, 'false_notify_rate': 0.0407, 'false_notify_n': 9, 'parse_fail': 0, 'tokens': 82911}
+   01_daily_low         batch事件= 29 acc= 34.5% 误提醒= 2 ( 6.9%) 解析失败=0
+   02_burst_storm       batch事件= 76 acc= 75.0% 误提醒= 4 ( 5.3%) 解析失败=0
+   03_duplicate         batch事件= 11 acc= 18.2% 误提醒= 1 ( 9.1%) 解析失败=0
+   04_urgent_insert     batch事件= 35 acc= 60.0% 误提醒= 2 ( 5.7%) 解析失败=0
+   误提醒明细:
+     [01_daily_low] camera/frame_summary gold=silent | 摄像头画面摘要：工位前无人，桌面无明显变化
+     [01_daily_low] im/message gold=silent | 有谁看到我的充电器了吗
+     [02_burst_storm] im/message gold=digest | 群通知：下午团建会议改到周五 16:00
+     [02_burst_storm] im/message gold=digest | 群通知：下午团建会议改到周五 16:00
+     [02_burst_storm] im/message gold=silent | 收到
+     [02_burst_storm] im/message gold=silent | 刚才那个链接打不开
+     [03_duplicate] im/notification gold=digest | 系统提醒：你有 1 条待审批的请假流程
+     [04_urgent_insert] im/message gold=silent | 哈哈
+     [04_urgent_insert] im/message gold=silent | 明天上午有空吗
+
+结果已写入: D:\Projects\pa51\data\exp\batch_prompt\ab1.json
