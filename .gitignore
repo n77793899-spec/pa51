@@ -19,3 +19,6 @@ data/exp/batch_prompt/store/
 # 临时探针音频 / 早期 mock 短测
 data/live/*.wav
 data/live/20261222_163854/
+
+# 魔搭数据集发布目录（由 scripts/build_modelscope_dataset.py 生成，可重算）
+dist/

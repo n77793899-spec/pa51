@@ -383,9 +383,11 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 
 - 对照实验报告（评测基准 / 消融 / Chat / live / 误提醒优化）：[`docs/experiment-report.md`](docs/experiment-report.md)
 - 事件 schema 与回放格式：[`docs/schema-and-replay.md`](docs/schema-and-replay.md)
+- 魔搭数据集发布指南（准备材料 / 上传方式 / 互链验收）：[`docs/modelscope-publish-guide.md`](docs/modelscope-publish-guide.md)
+- 魔搭数据集卡片草稿（发布时的 README 原文）：[`docs/modelscope-dataset-card.md`](docs/modelscope-dataset-card.md)
 
 ## 开源地址与许可
 
 - GitHub：<https://github.com/n77793899-spec/pa51>
 - 许可：MIT，见 [`LICENSE`](LICENSE)；欢迎 Issue / PR 复现或改进。
-- 魔搭社区：待发布（开源同步后在此补充链接）。
+- 魔搭社区：待发布（发布材料已备好，见 `docs/modelscope-publish-guide.md`；发布后在此补链接）。
