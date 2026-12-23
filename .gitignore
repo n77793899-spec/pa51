@@ -26,3 +26,5 @@ data/runs_7b_probe.log
 
 # 魔搭数据集发布目录（由 scripts/build_modelscope_dataset.py 生成，可重算）
 dist/
+# Notebook 内跑 Mock 流水线的输出目录（可重算）
+runs_notebook/

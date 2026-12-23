@@ -117,4 +117,4 @@ git add . ; git commit -m "init: PA-51 replay benchmark (229 events, gold labels
 - **访问令牌绝不进仓库**：`modelscope login --token` 只在本地终端里输，别写进脚本、README、聊天截图或提交记录；
 - 上传前别往 `dist/modelscope_dataset` 里乱塞文件——重新跑一次 `python scripts/build_modelscope_dataset.py` 就是干净的标准版本；
 - 若以后数据有变更（比如加场景），更新 `docs/modelscope-dataset-card.md` 里的场景表并重新生成、重新上传即可；
-- 可选加分项（暂未做）：魔搭创空间在线回放 Demo、灵感流 Notebook。
+- 可选加分项：**灵感流 Notebook 已备好** `notebooks/pa51_replay_demo.ipynb`（在魔搭 Notebook/灵感流里打开即可运行：自动 clone 仓库 → 跑 31 个单测 → Mock 流水线 → 展示真实对比结论；需联网访问 GitHub）；魔搭创空间在线回放 Demo 暂未做。

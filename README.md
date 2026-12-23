@@ -412,6 +412,7 @@ Chat 内容：「以后群里带「图片」「表情」的消息直接忽略」
 - 魔搭数据集卡片草稿（发布时的 README 原文）：[`docs/modelscope-dataset-card.md`](docs/modelscope-dataset-card.md)
 - Demo 录制脚本（分镜 / 旁白 / 一键演示命令）：[`docs/demo-recording-script.md`](docs/demo-recording-script.md)
 - Demo 视频（口播版）：[`docs/assets/pa51-demo.mp4`](docs/assets/pa51-demo.mp4)（生成脚本 `scripts/make_demo_video.py`）
+- 复现 Notebook（回放基准 + Mock 流水线 + 真实对比结论）：[`notebooks/pa51_replay_demo.ipynb`](notebooks/pa51_replay_demo.ipynb)
 - 最终交付自检清单（对照赛题硬性要求 + 提交前检查）：[`docs/submission-checklist.md`](docs/submission-checklist.md)
 
 ## 开源地址与许可
