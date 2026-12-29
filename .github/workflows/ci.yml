@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: 单测 + 回放核对 + 密钥扫描（Python ${{ matrix.python-version }}）
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 确认零第三方依赖
+        run: |
+          python -c "import sys; print('Python', sys.version)"
+          python -m pip install --upgrade pip
+          pip list --format=freeze
+
+      - name: 单元测试（31 项）
+        run: python -m unittest discover -s tests -v
+
+      - name: 回放结果一致性核对（16 个场景）
+        run: python scripts/verify_runs.py
+
+      - name: 回放数据 schema 校验
+        run: |
+          for f in data/replay/*.jsonl; do
+            echo "--- $f"
+            python -m pa51.cli validate "$f"
+          done
+
+      - name: 密钥与隐私扫描
+        run: python scripts/secret_scan.py

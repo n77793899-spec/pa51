@@ -2,7 +2,7 @@
 
 > GitHub：[n77793899-spec/pa51](https://github.com/n77793899-spec/pa51) · 许可：MIT（见 [LICENSE](LICENSE)）
 >
-> [![Open in ModelScope](https://img.shields.io/badge/Open%20in-ModelScope-624aff?logo=modelscope&logoColor=white)](https://modelscope.cn/datasets/w1234561huu/pa51-benchmark) · ▶ **Demo 视频（口播版）**：[`docs/assets/pa51-demo.mp4`](docs/assets/pa51-demo.mp4)（4:22，脚本生成：幻灯片 + 中文配音，数据取自真实运行结果）
+> [![CI](https://github.com/n77793899-spec/pa51/actions/workflows/ci.yml/badge.svg)](https://github.com/n77793899-spec/pa51/actions/workflows/ci.yml) · [![Open in ModelScope](https://img.shields.io/badge/Open%20in-ModelScope-624aff?logo=modelscope&logoColor=white)](https://modelscope.cn/datasets/w1234561huu/pa51-benchmark) · ▶ **Demo 视频（口播版）**：[`docs/assets/pa51-demo.mp4`](docs/assets/pa51-demo.mp4)（4:22，脚本生成：幻灯片 + 中文配音，数据取自真实运行结果）
 
 魔搭 AI 公开赛 2027（AI Hackathon Tour 2027）· 方向五 Personal Agent · **课题 5.1**
 「低并发模型下的事件驱动 Personal Agent 框架与高频信号处理」
@@ -88,6 +88,30 @@ python scripts\real_compare_table.py   # 12 行明细表 → data/runs/real_comp
 
 ```powershell
 python -m unittest discover -s tests -v
+```
+
+### CI（GitHub Actions）
+
+每次 push / PR 自动执行 [.github/workflows/ci.yml](.github/workflows/ci.yml)，Python **3.11 / 3.12 / 3.13** 三个版本各跑一遍：
+
+| 步骤 | 内容 | 规模 |
+|---|---|---|
+| 确认零第三方依赖 | 打印解释器版本与已装包列表，证明回放与基线不依赖任何第三方库 | — |
+| 单元测试 | `python -m unittest discover -s tests -v` | **31 项** |
+| 回放结果一致性核对 | `python scripts/verify_runs.py` | **16 个场景**（b0 / v02 / v03 / v04 × 4） |
+| 回放数据 schema 校验 | `python -m pa51.cli validate data/replay/*.jsonl` | 229 条事件，非法 0 条 |
+| 密钥与隐私扫描 | `python scripts/secret_scan.py` | 162 个跟踪文件，含 11 组规则自检样本 |
+
+`scripts/secret_scan.py` 是零依赖的自研扫描器，检查硬编码密钥 / 私钥 / 18 位身份证号 / 带用户名的绝对路径，
+并确认 `.env`、`*.sqlite`、`*.db`、`*.wav` 没有被 git 跟踪；它自带 11 组规则自检样本，
+扫描器本身失灵时 CI 会直接失败而不是给出「干净」的假结论。
+
+本地复现同一条流水线：
+
+```powershell
+python -m unittest discover -s tests -v
+python scripts/verify_runs.py
+python scripts/secret_scan.py
 ```
 
 ## 事件 schema（统一 Event）
