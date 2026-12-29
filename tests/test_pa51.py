@@ -16,6 +16,26 @@ from pa51.store import EventStore
 from pa51.synth import generate_all
 
 
+def _has(mod: str) -> bool:
+    """探测可选依赖是否可用。
+
+    核心链路（回放 / B0 基线 / 流水线 / 规则）零第三方依赖，任何平台都能跑；
+    只有 live 适配器的 3 个单测需要 numpy / Pillow / opencv（见 requirements.txt）。
+    测试自己声明前置条件，缺依赖时明确 skip，而不是让 CI 报 ImportError。
+    """
+    try:
+        __import__(mod)
+    except Exception:  # noqa: BLE001
+        return False
+    return True
+
+
+HAS_NUMPY = _has("numpy")
+HAS_PIL = _has("PIL")
+HAS_CV2 = _has("cv2")
+HAS_PSUTIL = _has("psutil")
+
+
 def _sample_event(**over):
     base = {
         "ts": "2026-01-15T09:00:00+08:00",
@@ -622,6 +642,7 @@ class TestLiveAdapters(unittest.TestCase):
         c = SystemAdapter(sampler=lambda: {"cpu": 10.0, "mem": 50.0, "battery": 10.0})
         self.assertEqual(c.capture_once().kind, "threshold_alert")
 
+    @unittest.skipUnless(HAS_PIL, "需要 Pillow（仅 screen live 适配器使用；核心链路不需要）")
     def test_screen_capture_with_fake_images(self):
         from PIL import Image
         from pa51.adapters import ScreenAdapter
@@ -642,6 +663,7 @@ class TestLiveAdapters(unittest.TestCase):
         ev3 = a.capture_once()
         self.assertNotIn("画面变化 0%", ev3.content)
 
+    @unittest.skipUnless(HAS_NUMPY and HAS_CV2, "需要 numpy + opencv（仅 camera live 适配器使用；核心链路不需要）")
     def test_camera_capture_with_fake_frames(self):
         import numpy as np
         from pa51.adapters import CameraAdapter
@@ -658,6 +680,7 @@ class TestLiveAdapters(unittest.TestCase):
         ev3 = a.capture_once()
         self.assertIn("有明显变化", ev3.content)
 
+    @unittest.skipUnless(HAS_NUMPY, "需要 numpy（仅 mic live 适配器使用；核心链路不需要）")
     def test_mic_capture_silence_and_speech(self):
         import numpy as np
         from pa51.adapters import MicAdapter
@@ -680,6 +703,7 @@ class TestLiveAdapters(unittest.TestCase):
         evs = list(a.live(interval_s=0.0, max_events=3))
         self.assertEqual(len(evs), 3)
 
+    @unittest.skipUnless(HAS_PSUTIL, "需要 psutil（system live 适配器默认采样器使用；核心链路不需要）")
     def test_live_demo_pipeline_with_system_source(self):
         from pa51.live import run_live_demo
 

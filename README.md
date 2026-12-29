@@ -92,19 +92,28 @@ python -m unittest discover -s tests -v
 
 ### CI（GitHub Actions）
 
-每次 push / PR 自动执行 [.github/workflows/ci.yml](.github/workflows/ci.yml)，Python **3.11 / 3.12 / 3.13** 三个版本各跑一遍：
+每次 push / PR 自动执行 [.github/workflows/ci.yml](.github/workflows/ci.yml)，分两档：
+
+**核心档（零第三方依赖）** —— Ubuntu × Python 3.11 / 3.12 / 3.13 + Windows × Python 3.11，共 4 个矩阵格：
 
 | 步骤 | 内容 | 规模 |
 |---|---|---|
-| 确认零第三方依赖 | 打印解释器版本与已装包列表，证明回放与基线不依赖任何第三方库 | — |
-| 单元测试 | `python -m unittest discover -s tests -v` | **31 项** |
+| 确认项目零第三方依赖 | 打印解释器版本与已装包列表，证明回放 / 基线链路不依赖任何第三方库 | — |
+| 单元测试 | `python -m unittest discover -s tests -v` | **31 项**（4 个 live 适配器用例因缺可选依赖而明确 skip） |
 | 回放结果一致性核对 | `python scripts/verify_runs.py` | **16 个场景**（b0 / v02 / v03 / v04 × 4） |
 | 回放数据 schema 校验 | `python -m pa51.cli validate data/replay/*.jsonl` | 229 条事件，非法 0 条 |
-| 密钥与隐私扫描 | `python scripts/secret_scan.py` | 162 个跟踪文件，含 11 组规则自检样本 |
+| 密钥与隐私扫描 | `python scripts/secret_scan.py` | 162 个跟踪文件 + 11 组规则自检样本 |
 
-`scripts/secret_scan.py` 是零依赖的自研扫描器，检查硬编码密钥 / 私钥 / 18 位身份证号 / 带用户名的绝对路径，
-并确认 `.env`、`*.sqlite`、`*.db`、`*.wav` 没有被 git 跟踪；它自带 11 组规则自检样本，
-扫描器本身失灵时 CI 会直接失败而不是给出「干净」的假结论。
+**live 档（装齐可选依赖）** —— Python 3.11 单独一档，装 `numpy / Pillow / opencv-python-headless / psutil` 后跑同一套测试，
+并断言 **不允许出现任何 skip**，确保 live 适配器的 4 个用例是真的执行了，而不是被悄悄跳过。
+
+两个设计点：
+
+- **测试自己声明前置条件**。只有 live 适配器依赖 numpy / Pillow / opencv / psutil；核心链路零依赖。
+  缺依赖时测试明确 skip 并写明原因，而不是抛 ImportError 把整条流水线打红。
+- **扫描器也自带自检**。`scripts/secret_scan.py` 是零依赖的自研扫描器，检查硬编码密钥 / 私钥 / 18 位身份证号 /
+  带用户名的绝对路径，并确认 `.env`、`*.sqlite`、`*.db`、`*.wav` 没有被 git 跟踪；
+  它内置 11 组规则自检样本，扫描器本身失灵时 CI 会直接失败，而不是给出「干净」的假结论。
 
 本地复现同一条流水线：
 

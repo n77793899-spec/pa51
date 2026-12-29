@@ -14,15 +14,28 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  ci:
-    name: 单测 + 回放核对 + 密钥扫描（Python ${{ matrix.python-version }}）
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  # 核心档：回放 / B0 基线 / 流水线 / 规则，零第三方依赖，跨平台 × 多 Python 版本
+  core:
+    name: 核心链路（零依赖）· ${{ matrix.os }} · Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.11', '3.12', '3.13']
+        include:
+          - os: ubuntu-latest
+            python-version: '3.11'
+          - os: ubuntu-latest
+            python-version: '3.12'
+          - os: ubuntu-latest
+            python-version: '3.13'
+          - os: windows-latest
+            python-version: '3.11'
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
@@ -32,11 +45,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: 确认零第三方依赖
+      - name: 确认项目零第三方依赖
         run: |
           python -c "import sys; print('Python', sys.version)"
-          python -m pip install --upgrade pip
-          pip list --format=freeze
+          echo "已装包（不应出现 numpy / Pillow / opencv 等项目依赖）："
+          python -m pip list --format=freeze
 
       - name: 单元测试（31 项）
         run: python -m unittest discover -s tests -v
@@ -50,6 +63,45 @@ jobs:
             echo "--- $f"
             python -m pa51.cli validate "$f"
           done
+
+      - name: 密钥与隐私扫描
+        run: python scripts/secret_scan.py
+
+  # live 档：装齐 3 个可选依赖，让 live 适配器的 3 个单测真正执行（不允许 skip）
+  live:
+    name: live 适配器（numpy/Pillow/opencv）· Python 3.11
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装 live 适配器的可选依赖
+        run: python -m pip install numpy Pillow opencv-python-headless psutil
+
+      - name: 单元测试（31 项，live 档不允许 skip）
+        run: |
+          python -m unittest discover -s tests -v
+          python - <<'PY'
+          import subprocess, sys
+          out = subprocess.run(
+              [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
+              capture_output=True, text=True,
+          )
+          skipped = out.stderr.count("skipped")
+          if skipped:
+              print(f"live 档出现 {skipped} 个 skip，不允许")
+              sys.exit(1)
+          print("live 档无 skip，全部测试真实执行")
+          PY
+
+      - name: 回放结果一致性核对（16 个场景）
+        run: python scripts/verify_runs.py
 
       - name: 密钥与隐私扫描
         run: python scripts/secret_scan.py
